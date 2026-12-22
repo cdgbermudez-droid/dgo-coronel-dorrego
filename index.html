@@ -87,7 +87,7 @@ dialog{border:0;padding:0;background:transparent;color:inherit;max-width:none;ma
       <li>Los casilleros pueden ser ocupados simultáneamente por dos o más jugadores (NO SE COMEN LAS FICHAS).</li>
       <li>Cuando un participante llegue a un casillero con la figura de un OLIVO deberá llevar su ficha hasta el próximo casillero que tenga la misma figura, excepto en el casillero 60, donde aguardará hasta su próximo turno.</li>
       <li>Cada vez que un jugador llegue a una casilla que tenga alguna infografía, deberá consultar esta tabla de PREMIOS y mover su ficha de acuerdo con lo indicado allí.</li>
-      <li>Gana el juego quien llegue en primer lugar al casillero de LLEGADA, pero con el número exacto de puntos. Si al tirar se pasa, retrocede tantos puntos como los que se haya pasado.</li>
+      <li>Gana el juego quien llegue en primer lugar al casillero 70, el de LLEGADA. No hace falta sacar el número exacto: si al tirar se pasa, también llega.</li>
     </ol>
     <h3 >Tabla de premios</h3>
     <div id="tabla"></div>
@@ -5739,7 +5739,7 @@ function crearMundo(esc2, ren2) {
     g2.textAlign = "center";
     g2.textBaseline = "middle";
     g2.lineJoin = "round";
-    for (let n2 = 1; n2 < 70; n2++) {
+    for (let n2 = 1; n2 <= 70; n2++) {
       const x = n2 % 8 * 128 + 64, y = (n2 / 8 | 0) * 128 + 66;
       g2.font = '92px "Lilita One"';
       g2.lineWidth = 13;
@@ -5750,22 +5750,26 @@ function crearMundo(esc2, ren2) {
     }
   });
   const nv = [], nu = [], ni = [];
+  const numero = (c, n2, s, y) => {
+    const b = nv.length / 3, u0 = n2 % 8 / 8, v0 = 1 - ((n2 / 8 | 0) + 1) / 9;
+    nv.push(c.x - s, y, c.z + s, c.x + s, y, c.z + s, c.x + s, y, c.z - s, c.x - s, y, c.z - s);
+    nu.push(u0, v0, u0 + 0.125, v0, u0 + 0.125, v0 + 1 / 9, u0, v0 + 1 / 9);
+    ni.push(b, b + 1, b + 2, b, b + 2, b + 3);
+  };
   CAS.forEach((c, n2) => {
     if (n2 === 0 || n2 === LLEGADA) {
       O.cil("pie", "#d9cdb8", 3.1, 3.3, 0.35, c.x, 0.5, c.z, 36).cil("esmalte", n2 ? "#2f7a2a" : "#7a3a96", 2.6, 2.6, 0.14, c.x, 0.83, c.z, 36).g(new THREE.TorusGeometry(2.62, 0.12, 8, 40), "metal", "#e2b64a", c.x, 0.95, c.z, Math.PI / 2);
       c.y = 0.97;
+      if (n2 === LLEGADA) numero(c, n2, 1.75, 1);
       return;
     }
     const pr = PREMIOS[n2], w = dRio(c.x, c.z) < 2.6;
     O.g(gB2, "pie", pr ? "#e8cf8e" : "#cfc4b2", c.x, 0.5, c.z, 0, c.a).g(gT, "esmalte", COL[(n2 - 1) % 5], c.x, 0.78, c.z, 0, c.a);
     c.y = 0.94;
     if (pr) {
-      for (const s2 of [-1, 1]) O.en(c.x, 0.5, c.z, c.a, 1, () => O.cil("metal", "#caa04a", 0.1, 0.14, 0.9, s2 * 2.15, 0.1, -1.85, 8).bola("luz", "#fff", 0.2, s2 * 2.15, 1.15, -1.85, 1, 1, 1, 10));
+      for (const s of [-1, 1]) O.en(c.x, 0.5, c.z, c.a, 1, () => O.cil("metal", "#caa04a", 0.1, 0.14, 0.9, s * 2.15, 0.1, -1.85, 8).bola("luz", "#fff", 0.2, s * 2.15, 1.15, -1.85, 1, 1, 1, 10));
     }
-    const b = nv.length / 3, s = 1.05, u0 = n2 % 8 / 8, v0 = 1 - ((n2 / 8 | 0) + 1) / 9;
-    nv.push(c.x - s, 0.96, c.z + s, c.x + s, 0.96, c.z + s, c.x + s, 0.96, c.z - s, c.x - s, 0.96, c.z - s);
-    nu.push(u0, v0, u0 + 0.125, v0, u0 + 0.125, v0 + 1 / 9, u0, v0 + 1 / 9);
-    ni.push(b, b + 1, b + 2, b, b + 2, b + 3);
+    numero(c, n2, 1.05, 0.96);
   });
   {
     const ge = new THREE.BufferGeometry();
@@ -6338,7 +6342,7 @@ function etiqueta() {
   if (!ver) return;
   const p = pant(j.g.position.clone().add(new THREE.Vector3(0, 2.5, 0)));
   e.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(-50%,-100%)`;
-  const t = j.pos === 0 ? "¡Salida!" : j.pos === LLEGADA ? "¡Llegada!" : "Casillero " + j.pos;
+  const t = j.pos === 0 ? "¡Salida!" : j.pos === LLEGADA ? "Casillero 70 · ¡Llegada!" : "Casillero " + j.pos;
   if (e.textContent !== t) e.textContent = t;
   e.style.setProperty("--c", j.color);
 }
@@ -6397,7 +6401,7 @@ function iniciar(lista) {
   log("Comienza la partida.");
   refrescar();
 }
-var cas = (j) => j.pos === 0 ? "S" : j.pos === LLEGADA ? "L" : j.pos;
+var cas = (j) => j.pos === 0 ? "S" : j.pos;
 function refrescar() {
   $("#chips").innerHTML = jugadores.map((j2, i) => {
     let est = j2.llego ? `Llegó ${ranking.indexOf(i) + 1}°` : j2.pierde ? `Pierde ${j2.pierde} turno${j2.pierde > 1 ? "s" : ""}` : j2.necesita ? `Necesita ${j2.necesita.tipo === "igual" ? "un " + j2.necesita.v : "más de " + j2.necesita.v}` : "";
@@ -6477,13 +6481,7 @@ async function jugar() {
   decir(`¡${esc(j.nombre)} sacó <b>${v}</b>! ¡A saltar ${v} casillero${v > 1 ? "s" : ""}!`);
   log(`${esc(j.nombre)} sacó ${v}.`);
   const destino = j.pos + v;
-  if (destino > LLEGADA) {
-    const reb = LLEGADA - (destino - LLEGADA);
-    await caminar(j, LLEGADA);
-    decir(`¡Uy, te pasaste! Volvés ${destino - LLEGADA} para atrás.`);
-    await espera(400);
-    await caminar(j, reb, true);
-  } else await caminar(j, destino);
+  await caminar(j, Math.min(destino, LLEGADA));
   await aplicarCasillero(j);
   siguiente();
 }

@@ -87,7 +87,7 @@ function mover(dt){
   const j=jugadores[turno];anillo.visible=!!j&&modo!=="portada"&&fase!=="fin";if(j){anillo.position.set(j.g.position.x,CAS[j.pos].y+.06,j.g.position.z);anillo.scale.setScalar(.62+Math.sin(tiempo*4)*.06);}
 }
 const pant=v=>{const p=v.clone().project(cam);return[(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight,p.z];};
-function etiqueta(){const j=jugadores[turno],e=$("#etiqueta"),ver=j&&(modo==="juega")&&fase!=="fin";e.classList.toggle("oculto",!ver);if(!ver)return;const p=pant(j.g.position.clone().add(new THREE.Vector3(0,2.5,0)));e.style.transform=`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(-50%,-100%)`;const t=j.pos===0?"¡Salida!":j.pos===LLEGADA?"¡Llegada!":"Casillero "+j.pos;if(e.textContent!==t)e.textContent=t;e.style.setProperty("--c",j.color);}
+function etiqueta(){const j=jugadores[turno],e=$("#etiqueta"),ver=j&&(modo==="juega")&&fase!=="fin";e.classList.toggle("oculto",!ver);if(!ver)return;const p=pant(j.g.position.clone().add(new THREE.Vector3(0,2.5,0)));e.style.transform=`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(-50%,-100%)`;const t=j.pos===0?"¡Salida!":j.pos===LLEGADA?"Casillero 70 · ¡Llegada!":"Casillero "+j.pos;if(e.textContent!==t)e.textContent=t;e.style.setProperty("--c",j.color);}
 /* ---------- portada ---------- */
 function portada(){
   $("#elegir").innerHTML=NOMBRES.map((n,i)=>`<div class="jc on" style="--c:${COLORES[i]}" data-i="${i}"><button class="ret" role="checkbox" aria-checked="true" aria-label="Juega la ficha ${n}"><img src="${FIG[i]}" alt=""></button><input type="text" id="nombre-${i}" value="${n}" maxlength="12" aria-label="Nombre de la ficha ${n}"></div>`).join("");
@@ -102,7 +102,7 @@ function iniciar(lista){
   ranking=[];trenPendiente=false;ocupado=false;fase="orden";tiradasOrden={};pendientesOrden=jugadores.map((_,i)=>i);turno=0;giroU=altU=0;zoomU=1;fiesta=false;modo="juega";horaMeta=0;mundo.hora=Math.min(mundo.hora,.5);
   $("#portada").classList.add("oculto");$("#juego").classList.remove("oculto");decir(`¡Hola! Soy Dgo. Primero cada uno tira el dado: <b>empieza quien saque el número más alto</b>.`);log("Comienza la partida.");refrescar();
 }
-const cas=j=>j.pos===0?"S":j.pos===LLEGADA?"L":j.pos;
+const cas=j=>j.pos===0?"S":j.pos;
 function refrescar(){
   $("#chips").innerHTML=jugadores.map((j,i)=>{let est=j.llego?`Llegó ${ranking.indexOf(i)+1}°`:j.pierde?`Pierde ${j.pierde} turno${j.pierde>1?"s":""}`:j.necesita?`Necesita ${j.necesita.tipo==="igual"?"un "+j.necesita.v:"más de "+j.necesita.v}`:"";if(fase==="orden"&&tiradasOrden[i]!=null)est=`Sacó ${tiradasOrden[i]}`;
     return `<div class="chip ${i===turno&&fase!=="fin"?"turno":""}" style="--c:${j.color}"><img src="${FIG[j.i]}" alt=""><div><div class="n">${esc(j.nombre)}</div>${est?`<div class="est">${est}</div>`:""}</div><span class="c" title="Casillero">${cas(j)}</span></div>`;}).join("");
@@ -118,7 +118,7 @@ async function jugar(){
   if(trenPendiente){trenPendiente=false;if(v>3){decir(`¡Sacaste <b>${v}</b>! El tren te lleva hasta el <b>48</b>.`);SFX.premio();log(`${esc(j.nombre)}: tren al 48.`);await volar(j,48);}else{decir(`Sacaste <b>${v}</b>… el tren vuelve hasta el <b>12</b>.`);SFX.castigo();log(`${esc(j.nombre)}: tren al 12.`);await volar(j,12);}return siguiente();}
   if(j.necesita){const ok=j.necesita.tipo==="igual"?v===j.necesita.v:v>j.necesita.v;if(!ok){decir(`Sacaste <b>${v}</b>. ${esc(j.nombre)} necesita ${j.necesita.tipo==="igual"?"un <b>"+j.necesita.v+"</b>":"<b>más de "+j.necesita.v+"</b>"} para seguir paseando.`);SFX.castigo();log(`${esc(j.nombre)} sacó ${v}: no alcanza.`);await espera(900);return siguiente();}j.necesita=null;}
   decir(`¡${esc(j.nombre)} sacó <b>${v}</b>! ¡A saltar ${v} casillero${v>1?"s":""}!`);log(`${esc(j.nombre)} sacó ${v}.`);const destino=j.pos+v;
-  if(destino>LLEGADA){const reb=LLEGADA-(destino-LLEGADA);await caminar(j,LLEGADA);decir(`¡Uy, te pasaste! Volvés ${destino-LLEGADA} para atrás.`);await espera(400);await caminar(j,reb,true);}else await caminar(j,destino);
+  await caminar(j,Math.min(destino,LLEGADA)); // el juego termina al llegar al 70 o pasarlo
   await aplicarCasillero(j);siguiente();
 }
 function turnoOrden(v){
