@@ -4820,7 +4820,7 @@ var D = [[0, [["M", [50, 46]], ["L", [50, 646]], ["Q", [50, 671, 62.5, 685.5]], 
 var U = 1e3;
 var W = 2023;
 function letras() {
-  const G = new THREE.Group(), k = 5.6 / U, cols = ["#c8321f", "#e9b02a", "#4d8a26"];
+  const G = new THREE.Group(), k = 5.6 / U, cols = ["#033180", "#ffffff", "#33c9ff"];
   D.forEach(([ox, cmd], i) => {
     const S2 = new ShapePath();
     for (const [o, a] of cmd) {
@@ -4836,7 +4836,7 @@ function letras() {
     });
     const g = new THREE.ExtrudeGeometry(sh, { depth: 1.1, bevelEnabled: true, bevelSize: 0.09, bevelThickness: 0.12, bevelSegments: 3, curveSegments: 14 });
     g.translate(0, 0.1, -0.55);
-    const m = new THREE.Mesh(g, [new THREE.MeshPhysicalMaterial({ color: cols[i], roughness: 0.35, clearcoat: 0.8 }), new THREE.MeshStandardMaterial({ color: "#f3e6c8", roughness: 0.6 })]);
+    const m = new THREE.Mesh(g, [new THREE.MeshPhysicalMaterial({ color: cols[i], roughness: 0.35, clearcoat: 0.8 }), new THREE.MeshStandardMaterial({ color: "#f0b51e", roughness: 0.45 })]);
     m.castShadow = m.receiveShadow = true;
     G.add(m);
   });
