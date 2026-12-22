@@ -112,7 +112,10 @@ export function lugares(esc,V){
   /* 21 · Aniversario: la bandera sobre el empedrado */ {
     const [x,z]=LUG[21],o=new Obra(x,z,Y);for(let i=0;i<90;i++){const a=R()*6.28,d=Math.sqrt(R())*3.6;o.bola('pie',R()>.5?'#aaa59c':'#8d8982',rr(.35,.62),Math.cos(a)*d*1.15,(1-d/3.6)*1.1-.05,Math.sin(a)*d*.8,1.2,.6,1,8);}
     o.barra('mad','#8a5a30',.09,[1.3,.8,.6],[2.1,8,.2]).bola('metal','#e8c24a',.2,2.12,8.1,.2,1,1.5,1);o.faro(-5.6,-1).faro(5.4,-1.4);o.fin(esc);dgo({pose:'mastil'},x+.35,z+.1,.1,1,1.25);
-    const cb=lienzo(512,340,(g,W,H)=>{g.fillStyle='#1d2f86';g.fillRect(0,0,W,H/3+2);g.fillStyle='#fbfaf4';g.fillRect(0,H/3,W,H/3+2);g.fillStyle='#74b7e6';g.fillRect(0,H*2/3,W,H/3+1);const e=(X,Y2,r,c)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<10;i++){const a=-1.57+i*.628,q=i%2?r*.42:r;g.lineTo(X+Math.cos(a)*q,Y2+Math.sin(a)*q);}g.fill();};e(150,57,34,'#ffe26a');e(150,170,34,'#e9c33a');});
+    const cb=lienzo(1000,666,(g,W,H)=>{ // bandera distrital: franjas verticales y Cruz del Sur
+      g.fillStyle='#033180';g.fillRect(0,0,W/3+1,H);g.fillStyle='#fefffb';g.fillRect(W/3,0,W/3+1,H);g.fillStyle='#33c9ff';g.fillRect(W*2/3,0,W/3+1,H);
+      g.strokeStyle='#ffff1e';g.lineWidth=8;for(const[x1,y1,x2,y2]of[[166,110,892,528],[758,220,558,564]]){g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();}
+      const e=(X,Y2,giro)=>{g.fillStyle='#cc9933';g.beginPath();for(let i=0;i<10;i++){const a=-1.5708+giro+i*.6283,q=i%2?14:36;g.lineTo(X+Math.cos(a)*q,Y2+Math.sin(a)*q);}g.fill();};e(166,110,0);e(758,220,.5);e(558,564,0);e(892,528,0);});
     const bg=new THREE.PlaneGeometry(4,2.6,24,8),b0=bg.attributes.position.array.slice(),bm=pon(new THREE.Mesh(bg,new THREE.MeshStandardMaterial({map:tex(cb,false),side:THREE.DoubleSide,roughness:.85})),x+4.05,Y+6.4,z+.25);bm.castShadow=true;
     anim.push(t=>{const p=bg.attributes.position;for(let i=0;i<p.count;i++){const X=b0[i*3]+2;p.setZ(i,Math.sin(X*1.8-t*4)*.13*X);p.setY(i,b0[i*3+1]+Math.sin(X*1.2-t*3)*.05*X-X*.06);}p.needsUpdate=true;bg.computeVertexNormals();});
     banderines([x-7,4.4,z-2],[x-2,5.4,z-2.6],10);banderines([x-2,5.4,z-2.6],[x+7,4.4,z-2],14);{const q=new Obra();for(const[a,h,c]of[[-7,4.5,-2],[-2,5.5,-2.6],[7,4.5,-2]])q.barra('mad','#5b4029',.08,[x+a,0,z+c],[x+a,h,z+c]);q.fin(esc);}

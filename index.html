@@ -5160,24 +5160,34 @@ function lugares(esc2, V) {
     o.faro(-5.6, -1).faro(5.4, -1.4);
     o.fin(esc2);
     dgo({ pose: "mastil" }, x + 0.35, z + 0.1, 0.1, 1, 1.25);
-    const cb = lienzo(512, 340, (g, W2, H2) => {
-      g.fillStyle = "#1d2f86";
-      g.fillRect(0, 0, W2, H2 / 3 + 2);
-      g.fillStyle = "#fbfaf4";
-      g.fillRect(0, H2 / 3, W2, H2 / 3 + 2);
-      g.fillStyle = "#74b7e6";
-      g.fillRect(0, H2 * 2 / 3, W2, H2 / 3 + 1);
-      const e = (X, Y2, r, c) => {
-        g.fillStyle = c;
+    const cb = lienzo(1e3, 666, (g, W2, H2) => {
+      g.fillStyle = "#033180";
+      g.fillRect(0, 0, W2 / 3 + 1, H2);
+      g.fillStyle = "#fefffb";
+      g.fillRect(W2 / 3, 0, W2 / 3 + 1, H2);
+      g.fillStyle = "#33c9ff";
+      g.fillRect(W2 * 2 / 3, 0, W2 / 3 + 1, H2);
+      g.strokeStyle = "#ffff1e";
+      g.lineWidth = 8;
+      for (const [x1, y1, x2, y2] of [[166, 110, 892, 528], [758, 220, 558, 564]]) {
+        g.beginPath();
+        g.moveTo(x1, y1);
+        g.lineTo(x2, y2);
+        g.stroke();
+      }
+      const e = (X, Y2, giro) => {
+        g.fillStyle = "#cc9933";
         g.beginPath();
         for (let i = 0; i < 10; i++) {
-          const a = -1.57 + i * 0.628, q = i % 2 ? r * 0.42 : r;
+          const a = -1.5708 + giro + i * 0.6283, q = i % 2 ? 14 : 36;
           g.lineTo(X + Math.cos(a) * q, Y2 + Math.sin(a) * q);
         }
         g.fill();
       };
-      e(150, 57, 34, "#ffe26a");
-      e(150, 170, 34, "#e9c33a");
+      e(166, 110, 0);
+      e(758, 220, 0.5);
+      e(558, 564, 0);
+      e(892, 528, 0);
     });
     const bg = new THREE.PlaneGeometry(4, 2.6, 24, 8), b0 = bg.attributes.position.array.slice(), bm = pon(new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ map: tex(cb, false), side: THREE.DoubleSide, roughness: 0.85 })), x + 4.05, Y + 6.4, z + 0.25);
     bm.castShadow = true;
