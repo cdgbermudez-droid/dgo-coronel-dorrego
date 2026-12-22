@@ -229,7 +229,7 @@ export function lugares(esc,V){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(co,3));g.setIndex(ix);g.computeVertexNormals();const t3=tex(cAgua),ma=pon(new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:t3,vertexColors:true,transparent:true,opacity:.9,roughness:.2,emissive:'#7fb6c8',emissiveIntensity:.05,side:THREE.DoubleSide})),x,0,z);ma.receiveShadow=true;anim.push(t=>{t3.offset.y=t*.55;});
     for(let i=0;i<34;i++){const a=rr(-7,7),b=rr(6.9,7.8);V.mata(x+a,alto(x+a,z+b),z+b,rr(.5,.95),.4,i%3?'#a9a45a':'#8fa04a');}
     for(let i=0;i<40;i++){const a=(R()>.4?1:-1)*rr(5.8,8.6),b=rr(-3.6,1.6);V.mata(x+a,hf(a,b),z+b,rr(.5,.9),.4,'#c9ab5a');}
-    const w=new Obra(x-5.4,z+7,alto(x-5.4,z+7));poste(w,['RÍO','QUEQUÉN SALADO'],0,0,2.6,1,.6);w.fin(esc);dgo({pose:'saluda'},x-2.2,z+7.1,.2,.55,alto(x-2.2,z+7.1));
+    const w=new Obra(x+.9,z+6.7,.3);poste(w,['EX USINA','HIDROELÉCTRICA'],0,0,2.4,.9,1.2);w.fin(esc);dgo({pose:'saluda'},x-2.2,z+7.1,.2,.55,alto(x-2.2,z+7.1));
   });
   /* Las Quebradas: valle, arroyo y rural bike */ {
     const [x,z]=LUG.quebradas,vx=b=>1.4*Math.sin(b*.38)-.6;
