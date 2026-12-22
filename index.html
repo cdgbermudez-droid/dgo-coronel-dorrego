@@ -5633,8 +5633,34 @@ function lugares(esc2, V) {
       const a = (R() > 0.4 ? 1 : -1) * rr(5.8, 8.6), b = rr(-3.6, 1.6);
       V.mata(x + a, hf(a, b), z + b, rr(0.5, 0.9), 0.4, "#c9ab5a");
     }
-    const w = new Obra(x + 0.9, z + 6.7, 0.3);
-    poste(w, ["EX USINA", "HIDROELÉCTRICA"], 0, 0, 2.4, 0.9, 1.2);
+    const ruta = new THREE.CatmullRomCurve3([[-3, 4.5], [-2.2, 4.85], [0, 4.95], [3, 4.85], [7, 4.75], [9.6, 3.4], [11.3, 2.2], [11.5, 1.3], [10.4, 1.4], [8.6, 2.9], [6.6, 3.9], [3, 4.2], [0, 4.15], [-2.3, 4.12]].map((q) => new THREE.Vector3(x + q[0], 0, z + q[1])), true);
+    ruta.arcLengthDivisions = 400;
+    [["#e8432e", "#f2bd1d", 0.1], ["#f2bd1d", "#e8432e", 0.58]].forEach(([c, ro, f0], i) => {
+      const G = new THREE.Group(), k = new Obra();
+      k.bola("esmalte", c, 1, 0, 0.08, 0, 1.55, 0.24, 0.4, 26).bola("esmalte", "#fff6e4", 1, 0, 0.1, 0, 1.4, 0.235, 0.33, 24).bola("liso", "#2a211c", 0.46, -0.12, 0.27, 0, 1.15, 0.24, 0.62, 16).caja("esmalte", c, 0.5, 0.02, 0.1, 1, 0.3, 0);
+      k.fin(G);
+      const d = crearDgo({ pose: "manubrio", color: ro, casco: 1 });
+      d.scale.setScalar(0.46);
+      d.rotation.y = Math.PI / 2;
+      d.position.set(-0.2, 0.08, 0);
+      G.add(d);
+      const r = new Obra();
+      r.barra("metal", "#e9e4d8", 0.028, [0, 0, -1.15], [0, 0, 1.15], 8);
+      for (const e of [-1, 1]) r.bola("esmalte", ro, 0.2, 0, 0, e * 1.25, 0.35, 0.7, 1.3, 10);
+      const re = new THREE.Group();
+      r.fin(re);
+      re.position.set(0.42, 0.74, 0);
+      G.add(re);
+      esc2.add(G);
+      anim.push((t) => {
+        const u = (t * 0.036 + f0) % 1, p = ruta.getPointAt(u), q = ruta.getTangentAt(u), m = t * 2.6 + i * 2;
+        G.position.set(p.x, AGUA + 0.02 + Math.sin(t * 1.7 + i) * 0.025, p.z);
+        G.rotation.set(Math.sin(m) * 0.05, Math.atan2(-q.z, q.x), 0, "YXZ");
+        re.rotation.set(Math.sin(m) * 0.42, Math.cos(m) * 0.3, 0);
+      });
+    });
+    const w = new Obra(x + 1.26, z - 0.72, 2.05);
+    poste(w, ["EX USINA", "HIDROELÉCTRICA"], 0, 0, 2.1, 0.95, 0.75);
     w.fin(esc2);
     dgo({ pose: "saluda" }, x - 2.2, z + 7.1, 0.2, 0.55, alto(x - 2.2, z + 7.1));
   });
@@ -6557,7 +6583,7 @@ var fiesta = false;
 var giroU = 0;
 var altU = 0;
 var zoomU = 1;
-var VL = { quebradas: { y: 2.6, d: 15, yaw: 0, p: 0.2 }, dunas: { y: 3, d: 15.5, yaw: -0.1, p: 0.2, dx: -0.6 }, francisca: { y: 2.3, d: 14.5, yaw: 0.22, p: 0.16 }, oliva: { y: 2.2, d: 15, yaw: -0.2, p: 0.17 }, despacho: { y: 2.7, d: 15, yaw: 0.2, p: 0.13 }, vikingos: { y: 3.1, d: 16, yaw: 0.18, p: 0.13, dx: 0.4 }, horno: { y: 2.4, d: 15.5, yaw: 0.25, p: 0.17 }, alborada: { y: 2.7, d: 16.5, yaw: -0.15, p: 0.13, hora: 1 }, esc: { y: 1.7, d: 12.5, yaw: -0.12, p: 0.24 }, 0: { y: 4, d: 26 }, 3: { y: 1.7, d: 14, yaw: 0.35, p: 0.24 }, 5: { y: 2.35, dx: 0.1, d: 15, yaw: 0.08, p: 0.15 }, 7: { y: 2.6, dx: -1.6, d: 16, p: 0.12, dz: -3 }, 9: { y: 2.2, dx: -0.5, d: 13, yaw: 0.12, p: 0.18 }, 12: { y: 1.6, d: 13, yaw: -0.3, p: 0.22 }, 16: { y: 5.4, d: 20, yaw: -0.35, p: 0.08 }, 18: { y: 2.6, d: 14, p: 0.14 }, 21: { y: 3.6, dx: 1.6, d: 14, yaw: 0.2, p: 0.08 }, 22: { y: 2.4, d: 14, yaw: 0.3, p: 0.16 }, 34: { y: 2.8, d: 15, yaw: 0.35, p: 0.14 }, 40: { y: 2.8, d: 14, yaw: 0.25, p: 0.12 }, 51: { y: 2.4, dx: 0.6, d: 17, yaw: 0.3, p: 0.14 }, 58: { y: 3, d: 16, yaw: -0.2, p: 0.12 }, 62: { y: 2.1, d: 13.5, yaw: 0.25, p: 0.14 }, 66: { y: 1.1, d: 9.6, yaw: -0.1, p: 0.5, dx: 0.4 }, 69: { y: 3.4, d: 16, yaw: -0.45, p: 0.16 } };
+var VL = { quebradas: { y: 2.6, d: 15, yaw: 0, p: 0.2 }, dunas: { y: 3, d: 15.5, yaw: -0.1, p: 0.2, dx: -0.6 }, francisca: { y: 2.3, d: 14.5, yaw: 0.22, p: 0.16 }, oliva: { y: 2.2, d: 15, yaw: -0.2, p: 0.17 }, despacho: { y: 2.7, d: 15, yaw: 0.2, p: 0.13 }, vikingos: { y: 3.1, d: 16, yaw: 0.18, p: 0.13, dx: 0.4 }, horno: { y: 2.4, d: 15.5, yaw: 0.25, p: 0.17 }, alborada: { y: 2.7, d: 16.5, yaw: -0.15, p: 0.13, hora: 1 }, esc: { y: 1.7, d: 12.5, yaw: -0.12, p: 0.24 }, 0: { y: 4, d: 26 }, 3: { y: 1.7, d: 14, yaw: 0.35, p: 0.24 }, 5: { y: 2.3, dx: 0.1, d: 15, yaw: 0.08, p: 0.18 }, 7: { y: 2.6, dx: -1.6, d: 16, p: 0.12, dz: -3 }, 9: { y: 2.2, dx: -0.5, d: 13, yaw: 0.12, p: 0.18 }, 12: { y: 1.6, d: 13, yaw: -0.3, p: 0.22 }, 16: { y: 5.4, d: 20, yaw: -0.35, p: 0.08 }, 18: { y: 2.6, d: 14, p: 0.14 }, 21: { y: 3.6, dx: 1.6, d: 14, yaw: 0.2, p: 0.08 }, 22: { y: 2.4, d: 14, yaw: 0.3, p: 0.16 }, 34: { y: 2.8, d: 15, yaw: 0.35, p: 0.14 }, 40: { y: 2.8, d: 14, yaw: 0.25, p: 0.12 }, 51: { y: 2.4, dx: 0.6, d: 17, yaw: 0.3, p: 0.14 }, 58: { y: 3, d: 16, yaw: -0.2, p: 0.12 }, 62: { y: 2.1, d: 13.5, yaw: 0.25, p: 0.14 }, 66: { y: 1.1, d: 9.6, yaw: -0.1, p: 0.5, dx: 0.4 }, 69: { y: 3.4, d: 16, yaw: -0.45, p: 0.16 } };
 function tam() {
   const w = innerWidth, h = innerHeight;
   ren.setPixelRatio(PR);

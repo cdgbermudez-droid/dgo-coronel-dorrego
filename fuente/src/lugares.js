@@ -229,7 +229,14 @@ export function lugares(esc,V){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(co,3));g.setIndex(ix);g.computeVertexNormals();const t3=tex(cAgua),ma=pon(new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:t3,vertexColors:true,transparent:true,opacity:.9,roughness:.2,emissive:'#7fb6c8',emissiveIntensity:.05,side:THREE.DoubleSide})),x,0,z);ma.receiveShadow=true;anim.push(t=>{t3.offset.y=t*.55;});
     for(let i=0;i<34;i++){const a=rr(-7,7),b=rr(6.9,7.8);V.mata(x+a,alto(x+a,z+b),z+b,rr(.5,.95),.4,i%3?'#a9a45a':'#8fa04a');}
     for(let i=0;i<40;i++){const a=(R()>.4?1:-1)*rr(5.8,8.6),b=rr(-3.6,1.6);V.mata(x+a,hf(a,b),z+b,rr(.5,.9),.4,'#c9ab5a');}
-    const w=new Obra(x+.9,z+6.7,.3);poste(w,['EX USINA','HIDROELÉCTRICA'],0,0,2.4,.9,1.2);w.fin(esc);dgo({pose:'saluda'},x-2.2,z+7.1,.2,.55,alto(x-2.2,z+7.1));
+    // paseo en kayak: van y vuelven por el río
+    const ruta=new THREE.CatmullRomCurve3([[-3,4.5],[-2.2,4.85],[0,4.95],[3,4.85],[7,4.75],[9.6,3.4],[11.3,2.2],[11.5,1.3],[10.4,1.4],[8.6,2.9],[6.6,3.9],[3,4.2],[0,4.15],[-2.3,4.12]].map(q=>new THREE.Vector3(x+q[0],0,z+q[1])),true);ruta.arcLengthDivisions=400;
+    [['#e8432e','#f2bd1d',.1],['#f2bd1d','#e8432e',.58]].forEach(([c,ro,f0],i)=>{const G=new THREE.Group(),k=new Obra();
+      k.bola('esmalte',c,1,0,.08,0,1.55,.24,.4,26).bola('esmalte','#fff6e4',1,0,.1,0,1.4,.235,.33,24).bola('liso','#2a211c',.46,-.12,.27,0,1.15,.24,.62,16).caja('esmalte',c,.5,.02,.1,1,.3,0);k.fin(G);
+      const d=crearDgo({pose:'manubrio',color:ro,casco:1});d.scale.setScalar(.46);d.rotation.y=Math.PI/2;d.position.set(-.2,.08,0);G.add(d);
+      const r=new Obra();r.barra('metal','#e9e4d8',.028,[0,0,-1.15],[0,0,1.15],8);for(const e of[-1,1])r.bola('esmalte',ro,.2,0,0,e*1.25,.35,.7,1.3,10);const re=new THREE.Group();r.fin(re);re.position.set(.42,.74,0);G.add(re);esc.add(G);
+      anim.push(t=>{const u=(t*.036+f0)%1,p=ruta.getPointAt(u),q=ruta.getTangentAt(u),m=t*2.6+i*2;G.position.set(p.x,AGUA+.02+Math.sin(t*1.7+i)*.025,p.z);G.rotation.set(Math.sin(m)*.05,Math.atan2(-q.z,q.x),0,'YXZ');re.rotation.set(Math.sin(m)*.42,Math.cos(m)*.3,0);});});
+    const w=new Obra(x+1.26,z-.72,2.05);poste(w,['EX USINA','HIDROELÉCTRICA'],0,0,2.1,.95,.75);w.fin(esc);dgo({pose:'saluda'},x-2.2,z+7.1,.2,.55,alto(x-2.2,z+7.1));
   });
   /* Las Quebradas: valle, arroyo y rural bike */ {
     const [x,z]=LUG.quebradas,vx=b=>1.4*Math.sin(b*.38)-.6;
