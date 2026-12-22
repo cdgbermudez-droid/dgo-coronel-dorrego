@@ -107,6 +107,9 @@ export function lugares(esc,V){
       for(let i=0;i<4;i++){const a=-3.4+i*1.7;o.barra('metal',f,.07,[a,.2,s],[a,2.6,s]).barra('metal',f,.07,[a,2.6,s],[a+1.7,.2,s]).barra('metal',f,.07,[a+1.7,2.6,s],[a,.2,s]);}o.barra('metal',f,.07,[3.4,.2,s],[3.4,2.6,s]);}
     for(let i=0;i<5;i++)o.barra('metal','#8c4a34',.07,[-3.4+i*1.7,2.6,-1.3],[-3.4+i*1.7,2.6,1.3]);for(let i=0;i<20;i++)o.caja('mad','#7a5a40',.34,.12,2.5,-4.6+i*.485,.25,0);
     for(const s of[-1,1])o.caja('pie','#b3a894',1.2,1.8,3.4,s*4.4,-1.6,0);
+    // vías del tren: cruzan el puente y siguen sobre un terraplén a cada lado
+    for(const r of[-.7,.7])o.caja('metal','#b4b7ba',14.6,.15,.13,0,.36,r);
+    for(const s of[-1,1]){o.caja('pie','#a89c88',2.7,.32,3,s*5.95,-.07,0);for(let i=0;i<6;i++)o.caja('mad','#6b4e38',.3,.12,2.3,s*(4.95+i*.46),.24,0);}
     o.en(2.2,.37,.1,0,.95,()=>{});o.en(-5.9,-.05,3,.35,1,()=>bici(o));o.fin(esc);
     dgo({casco:1,anteojos:1,pose:'jarra'},x-3.9,z+3.3,.15,.85);const w=new Obra(x+5.6,z+2.6,Y);poste(w,'PARAJE LA FE',0,0,3,.9);w.fin(esc);
   }
