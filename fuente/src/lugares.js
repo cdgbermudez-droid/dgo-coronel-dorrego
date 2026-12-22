@@ -64,6 +64,12 @@ export function lugares(esc,V){
     const [x,z]=LUG[7],o=new Obra(x,z-3.4,Y);
     for(const s of[-1,1])o.caja('lad','#a65f42',.8,3,.8,s*2.6,0,0).caja('pie','#d9cdb8',1,.2,1,s*2.6,3,0); o.caja('mad','#5a3a22',6.2,1,.25,0,3.2,0);signo('VIVERO MUNICIPAL',5.8,.8,x,Y+3.7,z-3.26);o.faro(-4,.2,2.6).faro(4,.2,2.6);
     o.en(-5.6,0,1.4,.3,1,()=>o.caja('mad','#9a6b40',2.4,.12,1,0,.95,0).caja('mad','#9a6b40',2.4,.1,.4,0,.5,.95).caja('mad','#9a6b40',2.4,.1,.4,0,.5,-.95).barra('mad','#6b4a30',.07,[-.8,0,-.9],[-.8,1,.4]).barra('mad','#6b4a30',.07,[.8,0,.9],[.8,1,-.4]));
+    // juegos infantiles: tobogán y hamacas
+    o.en(-2.3,-.1,2.1,.5,.8,()=>{for(const a of[-.45,.45])for(const c of[-1.5,-.7])o.barra('metal','#2c7fc0',.05,[a,0,c],[a,2.5,c]);o.caja('mad','#e9b93a',1,.1,.9,0,1.6,-1.1);for(let i=0;i<5;i++)o.barra('metal','#e9b93a',.04,[-.42,.3+i*.32,-1.55],[.42,.3+i*.32,-1.55]);o.caja('esmalte','#d8402f',.8,.07,2.5,0,.86,.55,0,.62);for(const a of[-.42,.42])o.caja('esmalte','#b52f20',.06,.22,2.5,a,.88,.55,0,.62);});
+    o.en(1.9,-.1,1.9,-.15,.85,()=>{for(const a of[-1.4,1.4]){o.barra('metal','#3f8a3a',.06,[a,0,-.7],[a,2.3,0]).barra('metal','#3f8a3a',.06,[a,0,.7],[a,2.3,0]);}o.barra('metal','#3f8a3a',.07,[-1.4,2.3,0],[1.4,2.3,0]);for(const a of[-.6,.6]){for(const d of[-.24,.24])o.barra('metal','#777',.018,[a+d,2.3,0],[a+d,.62,.15],4);o.caja('mad','#d8402f',.6,.07,.3,a,.56,.15);}});
+    // fogón y aro de básquet
+    o.en(-4.1,-.05,3.1,.35,.9,()=>{o.caja('lad','#a65f42',1.5,.75,.9,0,0,0).caja('lad','#a65f42',1.5,.8,.2,0,.75,-.35).caja('luz','#fff',.9,.1,.4,0,.76,.1);for(let i=0;i<7;i++)o.barra('metal','#333',.02,[-.6+i*.2,1,-.2],[-.6+i*.2,1,.4],4);});
+    o.en(-7.7,-.05,1.2,.55,.95,()=>{o.barra('metal','#4a4f55',.09,[0,0,0],[0,3.1,0]).barra('metal','#4a4f55',.07,[0,3,0],[0,3.2,.6]).caja('mad','#f6f2e6',1.7,1.1,.08,0,2.8,.6).caja('mad','#d8402f',.6,.06,.1,0,3.45,.62).caja('mad','#d8402f',.6,.06,.1,0,3,.62).g(new THREE.TorusGeometry(.34,.035,6,20),'metal','#e0661f',0,3,1.02,Math.PI/2);for(let i=0;i<8;i++){const a=i*.785;o.barra('tela','#fff',.014,[Math.cos(a)*.33,3,1.02+Math.sin(a)*.33],[Math.cos(a)*.2,2.5,1.02+Math.sin(a)*.2],3);}o.bola('liso','#d9702a',.24,.9,.24,1.3);});
     o.fin(esc); dgo({pose:'saluda'},x+4.6,z-2.2,-.2,.85,alto(x+4.6,z-2.2));
     [['pino',-5,-6.2],['eucalipto',7.6,-2.4],['pino',10.4,-1.2],['pino',6,-5.4],['eucalipto',11.4,-3.4],['arbusto',-7.6,.2]].forEach(([t,a,b])=>arb(t,x+a,z+b,.92));
   }
@@ -77,6 +83,7 @@ export function lugares(esc,V){
     const pl=new THREE.PlaneGeometry(4.6,5.4,16,16),p=pl.attributes.position;for(let i=0;i<p.count;i++){const X=p.getX(i),Yy=p.getY(i)/5.4+.5;p.setXYZ(i,X*(1+.18*(1-Yy)),p.getY(i),Math.cos(X*1.3)*.25+(1-Yy)*.9+(Yy>.93?-(Yy-.93)*18:0));}pl.computeVertexNormals();const ca=pon(new THREE.Mesh(pl,mA),x,2,z-.1);ca.receiveShadow=true;anim.push(t=>{t1.offset.y=t*.75;});
     const nb=lienzo(64,64,g=>{const q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'#ffffffaa');q.addColorStop(1,'#fff0');g.fillStyle=q;g.fillRect(0,0,64,64);}),mn=new THREE.SpriteMaterial({map:tex(nb,false),transparent:true,opacity:.35,depthWrite:false});
     for(let i=0;i<9;i++){const s=new THREE.Sprite(mn),a=rr(-2.4,2.4),f=R()*3;esc.add(s);anim.push(t=>{const k=(t*.35+f)%1;s.position.set(x+a,-.4+k*1.8,z+.6+k*.7);s.scale.setScalar((.8+k*2)*Math.sin(k*3.14));});}
+    {const w=new Obra(x+3.75,z+2,alto(x+3.75,z+2));poste(w,['CASCADA','CIFUENTES'],0,0,2,.85,.8);w.fin(esc);}
     dgo({anteojos:1},x-5.2,z+4.6,.35,.85,alto(x-5.2,z+4.6));[['arbusto',-7,1],['arbusto',6.6,-2.4],['arbol',-8.6,-1.6]].forEach(([t,a,b])=>arb(t,x+a,z+b,.8));
   }
   /* Paseo · Cascada La Escondida, escalonada, cerca de Irene */ {
