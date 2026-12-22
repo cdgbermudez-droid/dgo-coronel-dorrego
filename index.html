@@ -4119,6 +4119,12 @@ var R = () => {
   sem = sem * 16807 % 2147483647;
   return sem / 2147483647;
 };
+var aparte = (f) => {
+  const s = sem;
+  sem = 4321;
+  f();
+  sem = s;
+};
 var rr = (a, b) => a + (b - a) * R();
 var lerp = (a, b, t) => a + (b - a) * t;
 var clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -4164,8 +4170,9 @@ var seg = (x, z, L) => {
 };
 var RIO = [[5, 18.5], [0, 20], [-6, 18], [-12, 18.5], [-16, 22], [-16, 30], [-14, 36], [-17, 46]];
 var RESC = [[4, -17.8], [4.6, -15.9], [9, -15.6], [13.5, -17.6], [16, -21]];
+var DIQ = [[-29.4, 21.5], [-22, 21.8], [-15.4, 22.2]];
 var ARR = [[19.5, 12.8], [19, 18], [20, 22.8]];
-var dRio = (x, z) => Math.min(seg(x, z, RIO) - 1.7, seg(x, z, ARR) - 1.3, seg(x, z, RESC) - 1.5);
+var dRio = (x, z) => Math.min(seg(x, z, RIO) - 1.7, seg(x, z, ARR) - 1.3, seg(x, z, RESC) - 1.5, seg(x, z, DIQ) - 2.3);
 var dLag = (x, z) => Math.hypot((x + 21) / 1.35, z + 41.5) - 4.6;
 var costa = (x) => 39 + 2.2 * Math.sin(x * 0.09) + 1.2 * Math.sin(x * 0.23 + 1);
 var AGUA = -0.55;
@@ -5004,28 +5011,6 @@ function lugares(esc2, V) {
     pe.castShadow = true;
   }
   {
-    const [x, z] = LUG[5], o = new Obra(x, z, Y);
-    o.caja("pie", "#b9ad9a", 5, 0.6, 4.4, -0.6, -0.4, 0).caja("lad", "#b5694a", 4.6, 5.2, 4, -0.6, 0, 0).caja("pie", "#d8ccb6", 4.8, 0.25, 4.2, -0.6, 2.6, 0).dosAguas("#8d4a33", 5, 2, 5.2, -0.6, 5.2, 0, Math.PI / 2);
-    o.ventana(-1.8, 0.9, 2.02, 0.8, 1.1).ventana(0.6, 3.4, 2.02, 0.8, 1.1).ventana(-1.8, 3.4, 2.02, 0.8, 1.1).puerta(0.5, 0, 2.02, 1.2, 2.1);
-    o.faro(-3.6, 3, 2.8);
-    for (const p of [0, 1]) o.barra("mad", "#6b4a30", 0.1, [2.2, -1, p ? 1.5 : -1.5], [3.2, 2.2, 0]);
-    o.fin(esc2);
-    const r = new Obra();
-    for (let k = 0; k < 12; k++) {
-      const a = k * Math.PI / 6, c = Math.cos(a), s = Math.sin(a);
-      for (const e of [-0.45, 0.45]) r.barra("mad", "#7a5536", 0.07, [e, 0, 0], [e, c * 2.3, s * 2.3]).barra("mad", "#6b4a30", 0.09, [e, c * 2.2, s * 2.2], [e, Math.cos(a + 0.52) * 2.2, Math.sin(a + 0.52) * 2.2]);
-      r.g(new THREE.BoxGeometry(1.1, 0.75, 0.1), "mad", "#8a6240", 0, c * 2.2, s * 2.2, a);
-    }
-    r.barra("mad", "#4d3420", 0.2, [-1.5, 0, 0], [1, 0, 0], 10);
-    const gr = new THREE.Group();
-    r.fin(gr);
-    pon(gr, x + 4.4, 1.5, z);
-    anim.push((t) => gr.rotation.x = t * 0.7);
-    const w = new Obra(x - 4.8, z + 5, Y);
-    poste(w, ["RÍO", "QUEQUÉN SALADO"], 0, 0, 3.2, 1.3);
-    w.fin(esc2);
-  }
-  {
     const [x, z] = LUG[7], o = new Obra(x, z - 3.4, Y);
     for (const s of [-1, 1]) o.caja("lad", "#a65f42", 0.8, 3, 0.8, s * 2.6, 0, 0).caja("pie", "#d9cdb8", 1, 0.2, 1, s * 2.6, 3, 0);
     o.caja("mad", "#5a3a22", 6.2, 1, 0.25, 0, 3.2, 0);
@@ -5547,6 +5532,112 @@ function lugares(esc2, V) {
     m.castShadow = m.receiveShadow = true;
     return m;
   };
+  aparte(() => {
+    const [x, z] = LUG[5], W0 = -5.6, W1 = 4.8, cr = 2.1;
+    const hf = (a, b) => {
+      const e = ss(9.6, 7, Math.abs(a)) * ss(-6.2, -5.1, b), top = 1.1 * ss(-3.7, -4.7, b) + 2.55 + 0.35 * Math.sin(a * 0.9 + 1) + 0.25 * Math.sin(b * 1.7 + a) + (a > 5 ? 0.5 : 0), can = ss(W0 - 0.7, W0, a) * ss(W1 + 0.7, W1, a);
+      let h = lerp(-2.4, top, e * ss(3.9, 0.2, b + 0.35 * Math.sin(a * 2.3)));
+      return lerp(h, b < -0.6 ? 0.9 : -2.2, can * ss(-4.3, -3.5, b));
+    };
+    const v1 = new THREE.Color("#8f9a4c"), v2 = new THREE.Color("#c3a253"), v3 = new THREE.Color("#a8977c");
+    relieve(x, z, 20, 11.2, -1, hf, (c, a, b) => {
+      const pe = Math.hypot(hf(a + 0.25, b) - hf(a - 0.25, b), hf(a, b + 0.25) - hf(a, b - 0.25)) / 0.5;
+      c.copy(v1).lerp(v2, 0.5 + 0.5 * Math.sin(a * 1.1 + b * 1.6)).lerp(v3, ss(0.7, 1.4, pe));
+    });
+    const em = pon(new THREE.Mesh(new THREE.PlaneGeometry(W1 - W0 + 0.8, 3.7), new THREE.MeshPhysicalMaterial({ color: "#4a7f95", roughness: 0.1 })), x + (W0 + W1) / 2, cr + 0.02, z - 2.6);
+    em.rotation.x = -Math.PI / 2;
+    em.receiveShadow = true;
+    const o = new Obra(x, z, 0), H2 = "#9a9284", N = 5, al = (cr + 0.5) / N, an = 0.68;
+    o.caja("rev", H2, W1 - W0, 3.4, 0.8, (W0 + W1) / 2, cr - 3.42, -0.75);
+    for (let i = 0; i < N; i++) o.caja("rev", i % 2 ? "#8d8576" : "#a39a86", W1 - W0, 3, an + 0.05, (W0 + W1) / 2, cr - al * (i + 1) - 3, -0.35 + an * (i + 0.5));
+    const rl = Math.hypot(an * N, al * N), ra = Math.atan2(al * N, an * N);
+    for (const a of [-4.3, 0.35, 2.5, 4.7]) o.caja("rev", "#6d5f50", 0.34, 0.8, rl + 0.5, a, cr - al * N / 2 - 0.2, -0.4 + an * N / 2, 0, ra).caja("rev", "#6d5f50", 0.34, 0.8, 0.5, a, cr - 0.35, -0.6);
+    for (let i = 0; i < 34; i++) {
+      const k = R() * N | 0;
+      o.bola("tela", i % 3 ? "#9a9a3c" : "#6f7a34", rr(0.12, 0.3), [-4.3, 0.35, 2.5, 4.7][i % 4] + (i % 8 < 4 ? 0.28 : -0.28), cr - al * (k + 1) + 0.02, -0.35 + an * (k + rr(0.1, 0.95)), 1.6, 0.22, 1, 7);
+    }
+    for (const [a, h] of [[-3.4, 1.7], [-0.5, 2.1], [2.5, 2.5]]) o.caja("lad", "#8d7258", 0.46, h, 0.7, a, cr - 0.05, -1).caja("lad", "#8d7258", 0.4, h - 0.28, 0.62, a + 0.52, cr - 0.05, -1).caja("lad", "#75604c", 1, h * 0.45, 0.5, a + 0.26, cr - 0.05, -1).caja("rev", "#77695a", 0.54, 0.12, 0.78, a, cr + h - 0.05, -1);
+    o.en(-6.6, 2.3, -2.6, 0.15, 1, () => {
+      const c = "#8d7258";
+      o.caja("lad", c, 3, 1.1, 0.4, 0, -0.6, 0);
+      for (const [a, h] of [[-1.4, 1.9], [-0.6, 1.4], [0.2, 1.8], [0.9, 1.35], [1.4, 2]]) o.caja("lad", c, 0.42, h, 0.46, a, -0.6, 0);
+    });
+    o.en(6, 2.2, -0.2, -0.12, 1, () => {
+      const c = "#8b8172";
+      o.caja("rev", c, 0.45, 2.7, 2.4, -1.15, -1.2, 0).caja("rev", c, 0.8, 2.9, 0.42, -0.8, -1.2, 1.1).caja("rev", c, 0.75, 2.1, 0.42, 0.75, -1.2, 1.1).caja("rev", c, 1, 0.4, 0.42, 0.05, -1.2, 1.1).caja("rev", c, 0.45, 1.5, 2.2, 1.15, -1.2, 0);
+      const t = new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(2.4, 0), new THREE.Vector2(1.7, 0.45), new THREE.Vector2(1.3, 1), new THREE.Vector2(0.9, 1.3), new THREE.Vector2(0.35, 0.7)]), { depth: 0.42, bevelEnabled: false });
+      o.g(t, "rev", c, -1.35, 1.5, 1.05, 0, Math.PI / 2);
+      o.caja("lad", "#a5563a", 0.8, 0.3, 0.44, -0.8, 1.62, 1.1, 0, 0, 0.08);
+    });
+    o.en(-7.1, 0.2, 3.3, 0.75, 1, () => {
+      const s = new THREE.Shape([[-1.5, 0], [-1.5, 3.1], [-1.1, 3.5], [-0.5, 3.3], [0.1, 3.45], [0.7, 2.9], [1.1, 3], [1.5, 2.3], [1.5, 0], [0.75, 0]].map((q) => new THREE.Vector2(...q)));
+      s.lineTo(0.75, 1.5);
+      s.absarc(0, 1.5, 0.75, 0, Math.PI, false);
+      s.lineTo(-0.75, 0);
+      o.g(new THREE.ExtrudeGeometry(s, { depth: 0.45, bevelEnabled: false }), "lad", "#b4694b", 0, -0.6, 0);
+      for (let i = 0; i < 9; i++) {
+        const q = i / 8 * Math.PI;
+        o.caja("lad", "#8c4630", 0.2, 0.32, 0.55, Math.cos(q) * 0.88, 0.74 + Math.sin(q) * 0.88, 0.22, 0, 0, q - Math.PI / 2);
+      }
+      for (let i = 0; i < 3; i++) o.caja("pie", "#a39a88", 1.4, 0.28, 0.5, 0, -0.1 - i * 0.22, 0.7 + i * 0.45);
+    });
+    for (let i = 0; i < 22; i++) {
+      const a = rr(-7, 6.6);
+      o.bola("roca", "#8f8473", rr(0.2, 0.5), a, -0.55, a < W0 || a > W1 ? rr(2.2, 3.6) : rr(3.1, 3.7), 1.4, 0.7, 1, 8);
+    }
+    for (let i = 0; i < 46; i++) o.bola("liso", "#f2f8f8", rr(0.1, 0.26), rr(-5.4, 4.6), -0.52, rr(3, 3.5), 1.7, 0.35, 1, 7);
+    for (const [a, b, q] of [[-5.4, 5.9, 1], [-4.2, 6.4, 0.7], [5.2, 5.7, 0.95], [6.4, 5.4, 0.8], [4, 6.3, 0.55]]) o.g(new THREE.DodecahedronGeometry(q, 1), "roca", "#8b7a68", a, -0.35, b, a, b, 0, 1.5, 0.8, 1);
+    o.barra("mad", "#5b4632", 0.06, [7.6, 1.5, -3.2], [7.6, 5.6, -3.2]).barra("mad", "#5b4632", 0.045, [7.1, 5.2, -3.2], [8.1, 5.2, -3.2]);
+    [["arbusto", 7.4, -1.8, 0.8], ["arbusto", 5.9, -3.6, 0.95], ["arbusto", 3.6, -5, 0.8], ["arbusto", 0.6, -5, 0.7], ["arbusto", -2.6, -5, 0.75], ["eucalipto", -7.5, -2.4, 0.62]].forEach(([t, a, b, s]) => V.arbol(o, t, x + a, Math.max(hf(a, b), 0.4) - 0.05, z + b, s));
+    o.fin(esc2);
+    const v = [], uv = [], ix = [], co = [], n = 36, F = [];
+    F.push([cr + 0.05, -1.2], [cr + 0.06, -0.4]);
+    for (let i = 0; i < N; i++) {
+      const zz = -0.3 + an * i;
+      F.push([cr - al * (i + 1) + 0.07, zz + 0.12], [cr - al * (i + 1) + 0.05, zz + an - 0.03]);
+    }
+    F.push([-0.62, -0.3 + an * N + 0.1]);
+    let l = 0;
+    F.forEach(([y, b], j) => {
+      if (j) l += Math.hypot(y - F[j - 1][0], b - F[j - 1][1]);
+      for (let i = 0; i <= n; i++) {
+        const a = lerp(W0, W1, i / n), r = 0, yr = 0;
+        v.push(a, y + 0.02 * Math.sin(a * 9 + j), b);
+        {
+          const q = j < 2 ? 0.72 : j % 2 ? 0.62 : 1.05;
+          co.push(q * 0.9, q * 0.97, q);
+        }
+        uv.push(a * 0.28, -l * 0.2);
+        if (j && i < n) {
+          const q = j * (n + 1) + i, p = q - n - 1;
+          ix.push(p, q, p + 1, p + 1, q, q + 1);
+        }
+      }
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    g.setAttribute("color", new THREE.Float32BufferAttribute(co, 3));
+    g.setIndex(ix);
+    g.computeVertexNormals();
+    const t3 = tex(cAgua), ma = pon(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t3, vertexColors: true, transparent: true, opacity: 0.9, roughness: 0.2, emissive: "#7fb6c8", emissiveIntensity: 0.05, side: THREE.DoubleSide })), x, 0, z);
+    ma.receiveShadow = true;
+    anim.push((t) => {
+      t3.offset.y = t * 0.55;
+    });
+    for (let i = 0; i < 34; i++) {
+      const a = rr(-7, 7), b = rr(6.9, 7.8);
+      V.mata(x + a, alto(x + a, z + b), z + b, rr(0.5, 0.95), 0.4, i % 3 ? "#a9a45a" : "#8fa04a");
+    }
+    for (let i = 0; i < 40; i++) {
+      const a = (R() > 0.4 ? 1 : -1) * rr(5.8, 8.6), b = rr(-3.6, 1.6);
+      V.mata(x + a, hf(a, b), z + b, rr(0.5, 0.9), 0.4, "#c9ab5a");
+    }
+    const w = new Obra(x - 5.4, z + 7, alto(x - 5.4, z + 7));
+    poste(w, ["RÍO", "QUEQUÉN SALADO"], 0, 0, 2.6, 1, 0.6);
+    w.fin(esc2);
+    dgo({ pose: "saluda" }, x - 2.2, z + 7.1, 0.2, 0.55, alto(x - 2.2, z + 7.1));
+  });
   {
     const [x, z] = LUG.quebradas, vx = (b) => 1.4 * Math.sin(b * 0.38) - 0.6;
     const hf = (a, b) => {
@@ -6466,7 +6557,7 @@ var fiesta = false;
 var giroU = 0;
 var altU = 0;
 var zoomU = 1;
-var VL = { quebradas: { y: 2.6, d: 15, yaw: 0, p: 0.2 }, dunas: { y: 3, d: 15.5, yaw: -0.1, p: 0.2, dx: -0.6 }, francisca: { y: 2.3, d: 14.5, yaw: 0.22, p: 0.16 }, oliva: { y: 2.2, d: 15, yaw: -0.2, p: 0.17 }, despacho: { y: 2.7, d: 15, yaw: 0.2, p: 0.13 }, vikingos: { y: 3.1, d: 16, yaw: 0.18, p: 0.13, dx: 0.4 }, horno: { y: 2.4, d: 15.5, yaw: 0.25, p: 0.17 }, alborada: { y: 2.7, d: 16.5, yaw: -0.15, p: 0.13, hora: 1 }, esc: { y: 1.7, d: 12.5, yaw: -0.12, p: 0.24 }, 0: { y: 4, d: 26 }, 3: { y: 1.7, d: 14, yaw: 0.35, p: 0.24 }, 5: { y: 2.6, dx: 1.8, d: 14, yaw: 0.35, p: 0.2 }, 7: { y: 2.6, dx: -1.6, d: 16, p: 0.12, dz: -3 }, 9: { y: 2.2, dx: -0.5, d: 13, yaw: 0.12, p: 0.18 }, 12: { y: 1.6, d: 13, yaw: -0.3, p: 0.22 }, 16: { y: 5.4, d: 20, yaw: -0.35, p: 0.08 }, 18: { y: 2.6, d: 14, p: 0.14 }, 21: { y: 3.6, dx: 1.6, d: 14, yaw: 0.2, p: 0.08 }, 22: { y: 2.4, d: 14, yaw: 0.3, p: 0.16 }, 34: { y: 2.8, d: 15, yaw: 0.35, p: 0.14 }, 40: { y: 2.8, d: 14, yaw: 0.25, p: 0.12 }, 51: { y: 2.4, dx: 0.6, d: 17, yaw: 0.3, p: 0.14 }, 58: { y: 3, d: 16, yaw: -0.2, p: 0.12 }, 62: { y: 2.1, d: 13.5, yaw: 0.25, p: 0.14 }, 66: { y: 1.1, d: 9.6, yaw: -0.1, p: 0.5, dx: 0.4 }, 69: { y: 3.4, d: 16, yaw: -0.45, p: 0.16 } };
+var VL = { quebradas: { y: 2.6, d: 15, yaw: 0, p: 0.2 }, dunas: { y: 3, d: 15.5, yaw: -0.1, p: 0.2, dx: -0.6 }, francisca: { y: 2.3, d: 14.5, yaw: 0.22, p: 0.16 }, oliva: { y: 2.2, d: 15, yaw: -0.2, p: 0.17 }, despacho: { y: 2.7, d: 15, yaw: 0.2, p: 0.13 }, vikingos: { y: 3.1, d: 16, yaw: 0.18, p: 0.13, dx: 0.4 }, horno: { y: 2.4, d: 15.5, yaw: 0.25, p: 0.17 }, alborada: { y: 2.7, d: 16.5, yaw: -0.15, p: 0.13, hora: 1 }, esc: { y: 1.7, d: 12.5, yaw: -0.12, p: 0.24 }, 0: { y: 4, d: 26 }, 3: { y: 1.7, d: 14, yaw: 0.35, p: 0.24 }, 5: { y: 2.35, dx: 0.1, d: 15, yaw: 0.08, p: 0.15 }, 7: { y: 2.6, dx: -1.6, d: 16, p: 0.12, dz: -3 }, 9: { y: 2.2, dx: -0.5, d: 13, yaw: 0.12, p: 0.18 }, 12: { y: 1.6, d: 13, yaw: -0.3, p: 0.22 }, 16: { y: 5.4, d: 20, yaw: -0.35, p: 0.08 }, 18: { y: 2.6, d: 14, p: 0.14 }, 21: { y: 3.6, dx: 1.6, d: 14, yaw: 0.2, p: 0.08 }, 22: { y: 2.4, d: 14, yaw: 0.3, p: 0.16 }, 34: { y: 2.8, d: 15, yaw: 0.35, p: 0.14 }, 40: { y: 2.8, d: 14, yaw: 0.25, p: 0.12 }, 51: { y: 2.4, dx: 0.6, d: 17, yaw: 0.3, p: 0.14 }, 58: { y: 3, d: 16, yaw: -0.2, p: 0.12 }, 62: { y: 2.1, d: 13.5, yaw: 0.25, p: 0.14 }, 66: { y: 1.1, d: 9.6, yaw: -0.1, p: 0.5, dx: 0.4 }, 69: { y: 3.4, d: 16, yaw: -0.45, p: 0.16 } };
 function tam() {
   const w = innerWidth, h = innerHeight;
   ren.setPixelRatio(PR);

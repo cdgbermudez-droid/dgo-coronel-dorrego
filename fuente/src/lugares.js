@@ -1,5 +1,5 @@
 import {matSuelo,THREE,Obra,M,R,rr,cartel,LUG,CAS,LAMP,alto,AGUA,lienzo,tex} from './base.js';
-import {ss} from './base.js';
+import {ss,lerp,aparte} from './base.js';
 import {crearDgo} from './dgo.js';
 import {letras} from './letras.js';
 export const anim=[]; export const actores=[];
@@ -54,15 +54,6 @@ export function lugares(esc,V){
     // recuerdo de los veranos de Maradona: cartel, arco y pelota en la arena
     const q=new Obra(x+2.6,z-5.2,alto(x+2.6,z-5.2));poste(q,['LA PLAYA QUE','ELIGIÓ MARADONA'],0,0,3.4,1.15,2.1);q.fin(esc);const ar=new Obra(x-2,z-4,alto(x-2,z-4));for(const s of[-1.5,1.5])ar.barra('esmalte','#fff',.08,[s,-.1,0],[s,1.9,0]).barra('esmalte','#fff',.045,[s,1.9,0],[s,0,-1]);ar.barra('esmalte','#fff',.08,[-1.5,1.9,0],[1.5,1.9,0]);for(let i=0;i<=10;i++)ar.barra('tela','#f4f0e6',.014,[-1.5+i*.3,1.9,0],[-1.5+i*.3,0,-1],3);for(let i=1;i<6;i++)ar.barra('tela','#f4f0e6',.014,[-1.5,1.9-i*.32,-i*.167],[1.5,1.9-i*.32,-i*.167],3);ar.fin(esc);
     const pb=lienzo(256,128,(g,W,H)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#1a1a1a';for(let j=0;j<4;j++)for(let i=0;i<6;i++){g.beginPath();for(let k=0;k<5;k++)g.lineTo(i*43+(j%2)*21+Math.cos(k*1.257-1.57)*9,14+j*33+Math.sin(k*1.257-1.57)*9);g.fill();}}),pe=pon(new THREE.Mesh(new THREE.SphereGeometry(.34,24,16),new THREE.MeshPhysicalMaterial({map:tex(pb,false),roughness:.35,clearcoat:.5})),x+1.4,y0(1.4,-.3)+.32,z-.3);pe.castShadow=true;
-  }
-  /* 5 · Molino del río */ {
-    const [x,z]=LUG[5],o=new Obra(x,z,Y);
-    o.caja('pie','#b9ad9a',5,.6,4.4,-.6,-.4,0).caja('lad','#b5694a',4.6,5.2,4,-.6,0,0).caja('pie','#d8ccb6',4.8,.25,4.2,-.6,2.6,0).dosAguas('#8d4a33',5,2,5.2,-.6,5.2,0,Math.PI/2);
-    o.ventana(-1.8,.9,2.02,.8,1.1).ventana(.6,3.4,2.02,.8,1.1).ventana(-1.8,3.4,2.02,.8,1.1).puerta(.5,0,2.02,1.2,2.1);o.faro(-3.6,3,2.8);
-    for(const p of[0,1])o.barra('mad','#6b4a30',.1,[2.2,-1,p?1.5:-1.5],[3.2,2.2,0]); o.fin(esc);
-    const r=new Obra();for(let k=0;k<12;k++){const a=k*Math.PI/6,c=Math.cos(a),s=Math.sin(a);for(const e of[-.45,.45])r.barra('mad','#7a5536',.07,[e,0,0],[e,c*2.3,s*2.3]).barra('mad','#6b4a30',.09,[e,c*2.2,s*2.2],[e,Math.cos(a+.52)*2.2,Math.sin(a+.52)*2.2]);r.g(new THREE.BoxGeometry(1.1,.75,.1),'mad','#8a6240',0,c*2.2,s*2.2,a);}
-    r.barra('mad','#4d3420',.2,[-1.5,0,0],[1,0,0],10);const gr=new THREE.Group();r.fin(gr);pon(gr,x+4.4,1.5,z);anim.push(t=>gr.rotation.x=t*.7);
-    const w=new Obra(x-4.8,z+5,Y);poste(w,['RÍO','QUEQUÉN SALADO'],0,0,3.2,1.3);w.fin(esc);
   }
   /* 7 · Vivero */ {
     const [x,z]=LUG[7],o=new Obra(x,z-3.4,Y);
@@ -199,6 +190,47 @@ export function lugares(esc,V){
   }
   /* relieve modelado: malla de altura con color por vértice */
   const relieve=(x,z,w,d,cz,hf,cf)=>{const nx=Math.round(w*3.2),nz=Math.round(d*3.2),g=new THREE.PlaneGeometry(w,d,nx,nz);g.rotateX(-Math.PI/2);const p=g.attributes.position,uv=g.attributes.uv,co=new Float32Array(p.count*3),c=new THREE.Color();for(let i=0;i<p.count;i++){const a=p.getX(i),b=p.getZ(i)+cz,h=hf(a,b);p.setXYZ(i,a,h,b);uv.setXY(i,a/6,b/6);cf(c,a,b,h);co[i*3]=c.r;co[i*3+1]=c.g;co[i*3+2]=c.b;}g.setAttribute('color',new THREE.BufferAttribute(co,3));g.computeVertexNormals();const m=pon(new THREE.Mesh(g,matSuelo),x,0,z);m.castShadow=m.receiveShadow=true;return m;};
+  /* 5 · Río Quequén Salado: dique escalonado, pilares y ruinas */ aparte(()=>{
+    const [x,z]=LUG[5],W0=-5.6,W1=4.8,cr=2.1;
+    const hf=(a,b)=>{const e=ss(9.6,7,Math.abs(a))*ss(-6.2,-5.1,b),top=1.1*ss(-3.7,-4.7,b)+2.55+.35*Math.sin(a*.9+1)+.25*Math.sin(b*1.7+a)+(a>5?.5:0),can=ss(W0-.7,W0,a)*ss(W1+.7,W1,a);
+      let h=lerp(-2.4,top,e*ss(3.9,.2,b+.35*Math.sin(a*2.3)));return lerp(h,b<-.6?.9:-2.2,can*ss(-4.3,-3.5,b));};
+    const v1=new THREE.Color('#8f9a4c'),v2=new THREE.Color('#c3a253'),v3=new THREE.Color('#a8977c');
+    relieve(x,z,20,11.2,-1,hf,(c,a,b)=>{const pe=Math.hypot(hf(a+.25,b)-hf(a-.25,b),hf(a,b+.25)-hf(a,b-.25))/.5;c.copy(v1).lerp(v2,.5+.5*Math.sin(a*1.1+b*1.6)).lerp(v3,ss(.7,1.4,pe));});
+    // agua embalsada detrás del dique
+    const em=pon(new THREE.Mesh(new THREE.PlaneGeometry(W1-W0+.8,3.7),new THREE.MeshPhysicalMaterial({color:'#4a7f95',roughness:.1})),x+(W0+W1)/2,cr+.02,z-2.6);em.rotation.x=-Math.PI/2;em.receiveShadow=true;
+    const o=new Obra(x,z,0),H='#9a9284',N=5,al=(cr+.5)/N,an=.68;
+    // dique: escalones a la izquierda, rampas entre contrafuertes a la derecha
+    o.caja('rev',H,W1-W0,3.4,.8,(W0+W1)/2,cr-3.42,-.75);
+    for(let i=0;i<N;i++)o.caja('rev',i%2?'#8d8576':'#a39a86',W1-W0,3,an+.05,(W0+W1)/2,cr-al*(i+1)-3,-.35+an*(i+.5));
+    const rl=Math.hypot(an*N,al*N),ra=Math.atan2(al*N,an*N);
+    for(const a of[-4.3,.35,2.5,4.7])o.caja('rev','#6d5f50',.34,.8,rl+.5,a,cr-al*N/2-.2,-.4+an*N/2,0,ra).caja('rev','#6d5f50',.34,.8,.5,a,cr-.35,-.6);
+    for(let i=0;i<34;i++){const k=(R()*N)|0;o.bola('tela',i%3?'#9a9a3c':'#6f7a34',rr(.12,.3),[-4.3,.35,2.5,4.7][i%4]+(i%8<4?.28:-.28),cr-al*(k+1)+.02,-.35+an*(k+rr(.1,.95)),1.6,.22,1,7);}
+    // pilares del viejo dique
+    for(const[a,h]of[[-3.4,1.7],[-.5,2.1],[2.5,2.5]])o.caja('lad','#8d7258',.46,h,.7,a,cr-.05,-1).caja('lad','#8d7258',.4,h-.28,.62,a+.52,cr-.05,-1).caja('lad','#75604c',1,h*.45,.5,a+.26,cr-.05,-1).caja('rev','#77695a',.54,.12,.78,a,cr+h-.05,-1);
+    // ruinas del fondo, a la izquierda
+    o.en(-6.6,2.3,-2.6,.15,1,()=>{const c='#8d7258';o.caja('lad',c,3,1.1,.4,0,-.6,0);for(const[a,h]of[[-1.4,1.9],[-.6,1.4],[.2,1.8],[.9,1.35],[1.4,2]])o.caja('lad',c,.42,h,.46,a,-.6,0);});
+    // ruinas de la derecha
+    o.en(6,2.2,-.2,-.12,1,()=>{const c='#8b8172';o.caja('rev',c,.45,2.7,2.4,-1.15,-1.2,0).caja('rev',c,.8,2.9,.42,-.8,-1.2,1.1).caja('rev',c,.75,2.1,.42,.75,-1.2,1.1).caja('rev',c,1,.4,.42,.05,-1.2,1.1).caja('rev',c,.45,1.5,2.2,1.15,-1.2,0);
+      const t=new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(0,0),new THREE.Vector2(2.4,0),new THREE.Vector2(1.7,.45),new THREE.Vector2(1.3,1),new THREE.Vector2(.9,1.3),new THREE.Vector2(.35,.7)]),{depth:.42,bevelEnabled:false});o.g(t,'rev',c,-1.35,1.5,1.05,0,Math.PI/2);o.caja('lad','#a5563a',.8,.3,.44,-.8,1.62,1.1,0,0,.08);});
+    // muro de ladrillo con arco, en la orilla izquierda
+    o.en(-7.1,.2,3.3,.75,1,()=>{const s=new THREE.Shape([[-1.5,0],[-1.5,3.1],[-1.1,3.5],[-.5,3.3],[.1,3.45],[.7,2.9],[1.1,3],[1.5,2.3],[1.5,0],[.75,0]].map(q=>new THREE.Vector2(...q)));s.lineTo(.75,1.5);s.absarc(0,1.5,.75,0,Math.PI,false);s.lineTo(-.75,0);o.g(new THREE.ExtrudeGeometry(s,{depth:.45,bevelEnabled:false}),'lad','#b4694b',0,-.6,0);
+      for(let i=0;i<9;i++){const q=i/8*Math.PI;o.caja('lad','#8c4630',.2,.32,.55,Math.cos(q)*.88,.74+Math.sin(q)*.88,.22,0,0,q-Math.PI/2);}for(let i=0;i<3;i++)o.caja('pie','#a39a88',1.4,.28,.5,0,-.1-i*.22,.7+i*.45);});
+    // piedras y espuma al pie
+    for(let i=0;i<22;i++){const a=rr(-7,6.6);o.bola('roca','#8f8473',rr(.2,.5),a,-.55,a<W0||a>W1?rr(2.2,3.6):rr(3.1,3.7),1.4,.7,1,8);}
+    for(let i=0;i<46;i++)o.bola('liso','#f2f8f8',rr(.1,.26),rr(-5.4,4.6),-.52,rr(3,3.5),1.7,.35,1,7);
+    for(const[a,b,q]of[[-5.4,5.9,1],[-4.2,6.4,.7],[5.2,5.7,.95],[6.4,5.4,.8],[4,6.3,.55]])o.g(new THREE.DodecahedronGeometry(q,1),'roca','#8b7a68',a,-.35,b,a,b,0,1.5,.8,1);
+    // poste de luz sobre la barranca
+    o.barra('mad','#5b4632',.06,[7.6,1.5,-3.2],[7.6,5.6,-3.2]).barra('mad','#5b4632',.045,[7.1,5.2,-3.2],[8.1,5.2,-3.2]);
+    [['arbusto',7.4,-1.8,.8],['arbusto',5.9,-3.6,.95],['arbusto',3.6,-5,.8],['arbusto',.6,-5,.7],['arbusto',-2.6,-5,.75],['eucalipto',-7.5,-2.4,.62]].forEach(([t,a,b,s])=>V.arbol(o,t,x+a,Math.max(hf(a,b),.4)-.05,z+b,s));
+    o.fin(esc);
+    // manto de agua que baja por el dique
+    const v=[],uv=[],ix=[],co=[],n=36,F=[];F.push([cr+.05,-1.2],[cr+.06,-.4]);for(let i=0;i<N;i++){const zz=-.3+an*i;F.push([cr-al*(i+1)+.07,zz+.12],[cr-al*(i+1)+.05,zz+an-.03]);}F.push([-.62,-.3+an*N+.1]);let l=0;
+    F.forEach(([y,b],j)=>{if(j)l+=Math.hypot(y-F[j-1][0],b-F[j-1][1]);for(let i=0;i<=n;i++){const a=lerp(W0,W1,i/n),r=0,yr=0;v.push(a,y+.02*Math.sin(a*9+j),b);{const q=j<2?.72:j%2?.62:1.05;co.push(q*.9,q*.97,q);}uv.push(a*.28,-l*.2);if(j&&i<n){const q=j*(n+1)+i,p=q-n-1;ix.push(p,q,p+1,p+1,q,q+1);}}});
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(co,3));g.setIndex(ix);g.computeVertexNormals();const t3=tex(cAgua),ma=pon(new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:t3,vertexColors:true,transparent:true,opacity:.9,roughness:.2,emissive:'#7fb6c8',emissiveIntensity:.05,side:THREE.DoubleSide})),x,0,z);ma.receiveShadow=true;anim.push(t=>{t3.offset.y=t*.55;});
+    for(let i=0;i<34;i++){const a=rr(-7,7),b=rr(6.9,7.8);V.mata(x+a,alto(x+a,z+b),z+b,rr(.5,.95),.4,i%3?'#a9a45a':'#8fa04a');}
+    for(let i=0;i<40;i++){const a=(R()>.4?1:-1)*rr(5.8,8.6),b=rr(-3.6,1.6);V.mata(x+a,hf(a,b),z+b,rr(.5,.9),.4,'#c9ab5a');}
+    const w=new Obra(x-5.4,z+7,alto(x-5.4,z+7));poste(w,['RÍO','QUEQUÉN SALADO'],0,0,2.6,1,.6);w.fin(esc);dgo({pose:'saluda'},x-2.2,z+7.1,.2,.55,alto(x-2.2,z+7.1));
+  });
   /* Las Quebradas: valle, arroyo y rural bike */ {
     const [x,z]=LUG.quebradas,vx=b=>1.4*Math.sin(b*.38)-.6;
     const hf=(a,b)=>{const d=Math.abs(a-vx(b)),f=ss(7.5,-2.5,b),e=ss(19,13.5,Math.abs(a))*ss(-17,-13,b)*ss(9.5,7,b);const loma=ss(1.1,6.8,d)*(4.4+1.1*Math.sin(b*.55+a*.3)+.8*Math.sin(a*.5))*(.18+.82*f);return -.15+e*(.62+loma+.16*Math.sin(a*2.1+b)*Math.sin(b*1.7)*ss(1,3,d));};
