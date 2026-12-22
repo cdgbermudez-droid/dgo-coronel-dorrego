@@ -16,7 +16,7 @@ const SFX={dado(){for(let i=0;i<9;i++)tono(180+Math.random()*260,.05,"square",.0
 let ren,scene,cam,comp,bloom,mundo,hud,hcam,dado,anillo,PR=1;
 const vista={yaw:.5,pitch:.1,d:14,t:new THREE.Vector3(-45,3.4,33),ox:0,oy:0}, meta={yaw:.5,pitch:.1,d:14,t:new THREE.Vector3(-45,3.4,33),ox:0,oy:0};
 let modo="portada",tiempo=0,horaMeta=.5,fiesta=false,giroU=0,altU=0,zoomU=1;
-const VL={esc:{y:1.7,d:12.5,yaw:-.12,p:.24},0:{y:4,d:26},3:{y:1.7,d:14,yaw:.35,p:.24},5:{y:2.6,dx:1.8,d:14,yaw:.35,p:.2},7:{y:2.6,d:13,p:.12,dz:-3},9:{y:2.2,d:13.5,yaw:-.25,p:.18},12:{y:1.6,d:13,yaw:-.3,p:.22},16:{y:5.4,d:20,yaw:-.35,p:.08},18:{y:2.6,d:14,p:.14},21:{y:3.6,dx:1.6,d:14,yaw:.2,p:.08},22:{y:2.4,d:14,yaw:.3,p:.16},34:{y:2.8,d:15,yaw:.35,p:.14},40:{y:2.8,d:14,yaw:.25,p:.12},51:{y:2.4,dx:.6,d:17,yaw:.3,p:.14},58:{y:3,d:16,yaw:-.2,p:.12},62:{y:2.1,d:13.5,yaw:.25,p:.14},66:{y:1.1,d:9.6,yaw:-.1,p:.5,dx:.4},69:{y:3.4,d:16,yaw:-.45,p:.16}};
+const VL={francisca:{y:2.3,d:14.5,yaw:.22,p:.16},oliva:{y:2.2,d:15,yaw:-.2,p:.17},despacho:{y:2.7,d:15,yaw:.2,p:.13},vikingos:{y:3.1,d:16,yaw:.18,p:.13,dx:.4},horno:{y:2.4,d:15.5,yaw:.25,p:.17},alborada:{y:2.7,d:16.5,yaw:-.15,p:.13,hora:1},esc:{y:1.7,d:12.5,yaw:-.12,p:.24},0:{y:4,d:26},3:{y:1.7,d:14,yaw:.35,p:.24},5:{y:2.6,dx:1.8,d:14,yaw:.35,p:.2},7:{y:2.6,d:13,p:.12,dz:-3},9:{y:2.2,d:13.5,yaw:-.25,p:.18},12:{y:1.6,d:13,yaw:-.3,p:.22},16:{y:5.4,d:20,yaw:-.35,p:.08},18:{y:2.6,d:14,p:.14},21:{y:3.6,dx:1.6,d:14,yaw:.2,p:.08},22:{y:2.4,d:14,yaw:.3,p:.16},34:{y:2.8,d:15,yaw:.35,p:.14},40:{y:2.8,d:14,yaw:.25,p:.12},51:{y:2.4,dx:.6,d:17,yaw:.3,p:.14},58:{y:3,d:16,yaw:-.2,p:.12},62:{y:2.1,d:13.5,yaw:.25,p:.14},66:{y:1.1,d:9.6,yaw:-.1,p:.5,dx:.4},69:{y:3.4,d:16,yaw:-.45,p:.16}};
 function tam(){const w=innerWidth,h=innerHeight;ren.setPixelRatio(PR);ren.setSize(w,h);comp.setPixelRatio(PR);comp.setSize(w,h);cam.aspect=hcam.aspect=w/h;cam.fov=w<h?56:40;cam.updateProjectionMatrix();hcam.updateProjectionMatrix();}
 function iniciarMotor(){
   ren=new THREE.WebGLRenderer({canvas:$("#lienzo"),antialias:true,alpha:true,powerPreference:"high-performance"});
@@ -74,7 +74,7 @@ function cuadro(ms){
   dibujar(dt);
 }
 function dibujar(dt){
-  cu++;tiempo+=dt;mundo.hora+=(horaMeta-mundo.hora)*(1-Math.exp(-dt*.8));camara(dt);mover(dt);mundo.paso(tiempo,dt,vista.t,fiesta||(modo==="lugar"&&lugar===69));
+  cu++;tiempo+=dt;const hm=modo==="lugar"&&VL[lugar]?.hora!=null?VL[lugar].hora:horaMeta;mundo.hora+=(hm-mundo.hora)*(1-Math.exp(-dt*.8));camara(dt);mover(dt);mundo.paso(tiempo,dt,vista.t,fiesta||(modo==="lugar"&&lugar===69));
   for(const a of actores)if((a.g.visible=modo==='mapa'||(a.g.position.x-vista.t.x)**2+(a.g.position.z-vista.t.z)**2<4200)&&(a.g.position.x-vista.t.x)**2+(a.g.position.z-vista.t.z)**2<1600)animarDgo(a.g,tiempo,a.f);
   moverDado(dt);ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=niv<2||cu%3===0;ren.setClearColor(0,1);comp.render(dt);ren.clearDepth();ren.render(hud,hcam);etiqueta();
 }
@@ -136,7 +136,7 @@ function tipoPremio(n,fx){if(fx.tren)return["desafio","¡Desafío!"];if(fx.ir!=n
 function resumen(n,fx){if(fx.tren)return"Tirá otra vez: más de 3 avanzás al 48, si no volvés al 12.";if(fx.ir!=null)return fx.ir>n?`Avanzás al casillero ${fx.ir}.`:`Volvés al casillero ${fx.ir}.`;let t=fx.pierde?`Perdés ${fx.pierde} turno${fx.pierde>1?"s":""}.`:"";if(fx.necesita)t+=` Para seguir necesitás ${fx.necesita.tipo==="igual"?"un "+fx.necesita.v:"más de "+fx.necesita.v}.`;return t.trim();}
 function mostrarCarta(n,soloVer=false){
   const paseo=PASEOS[n],p=paseo||PREMIOS[n],[tipo,sello]=paseo?["premio",""]:tipoPremio(n,p.fx),ref=REFS[p.ref],antes=modo==="lugar"?"juega":modo;lugar=n;modo="lugar";giroU=altU=0;zoomU=1;document.body.classList.add("cine");$("#carta").dataset.tipo=tipo;
-  $("#carta").innerHTML=`<div class="sello">${soloVer?"De paseo":sello}</div><div class="mes">${paseo?"Lugar para visitar":(p.mes?p.mes+" · ":"")+"Casillero "+n}</div><h2>${p.titulo}</h2>${paseo?"":`<p class="res">${resumen(n,p.fx)}</p>`}<p>${p.texto}</p>${ref?`<details><summary>Conocé más: ${ref[0]}</summary><p>${ref[1]}</p></details>`:""}<button class="btn" id="btn-carta">${soloVer?"Volver al camino":"¡Dale!"}</button>`;
+  $("#carta").innerHTML=`<div class="sello">${soloVer?"De paseo":sello}</div><div class="mes">${paseo?(p.donde||"Lugar para visitar"):(p.mes?p.mes+" · ":"")+"Casillero "+n}</div><h2>${p.titulo}</h2>${paseo?"":`<p class="res">${resumen(n,p.fx)}</p>`}<p>${p.texto}</p>${ref?`<details><summary>Conocé más: ${ref[0]}</summary><p>${ref[1]}</p></details>`:""}<button class="btn" id="btn-carta">${soloVer?"Volver al camino":"¡Dale!"}</button>`;
   const d=$("#dlg-carta");d.showModal();setTimeout(()=>$("#btn-carta").focus({preventScroll:true}),50);
   return new Promise(res=>{$("#btn-carta").onclick=()=>{SFX.click();d.close();};d.addEventListener("close",()=>{document.body.classList.remove("cine");if(modo!=="portada")modo=antes;giroU=altU=0;zoomU=1;res();},{once:true});});
 }

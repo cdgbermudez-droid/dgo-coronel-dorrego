@@ -16,7 +16,7 @@ const PTS=[[-44,24],[-34,28],[-22,27],[-8,29],[8,27],[22,29],[35,26],[43,18],[36
 const curva=new THREE.CatmullRomCurve3(PTS.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal'); curva.arcLengthDivisions=1500;
 export const CAS=[]; for(let n=0;n<=LLEGADA;n++){const p=curva.getPointAt(n/LLEGADA),t=curva.getTangentAt(n/LLEGADA);CAS.push({x:p.x,z:p.z,a:Math.atan2(-t.z,t.x),y:.6});}
 const FINO=curva.getSpacedPoints(420);
-export const LUG={esc:[4,-18.2],0:[-58,18],3:[-28,42],5:[-24,17.5],7:[-5,37.5],9:[5,16.5],12:[19.5,18.5],16:[55,25],18:[56,-4],21:[31.5,17.5],22:[17,-1],34:[-54,-9],40:[-21,-20],51:[27,-20],58:[21,-41],62:[0,-41],66:[-21,-41],69:[-42,-42]};
+export const LUG={francisca:[-72,-14],vikingos:[-91,-14],horno:[-110,-14],oliva:[-72,-46],despacho:[-91,-46],alborada:[-110,-46],esc:[4,-18.2],0:[-58,18],3:[-28,42],5:[-24,17.5],7:[-5,37.5],9:[5,16.5],12:[19.5,18.5],16:[55,25],18:[56,-4],21:[31.5,17.5],22:[17,-1],34:[-54,-9],40:[-21,-20],51:[27,-20],58:[21,-41],62:[0,-41],66:[-21,-41],69:[-42,-42]};
 export const dCam=(x,z)=>{let m=1e9;for(const p of FINO){const d=(p.x-x)**2+(p.z-z)**2;if(d<m)m=d;}return Math.sqrt(m);};
 const seg=(x,z,L)=>{let m=1e9;for(let i=0;i<L.length-1;i++){const[ax,az]=L[i],[bx,bz]=L[i+1],dx=bx-ax,dz=bz-az,t=clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz));m=Math.min(m,Math.hypot(ax+dx*t-x,az+dz*t-z));}return m;};
 const RIO=[[5,18.5],[0,20],[-6,18],[-12,18.5],[-16,22],[-16,30],[-14,36],[-17,46]], RESC=[[4,-17.8],[4.6,-15.9],[9,-15.6],[13.5,-17.6],[16,-21]], ARR=[[19.5,12.8],[19,18],[20,22.8]];
@@ -27,7 +27,7 @@ export const AGUA=-.55;
 export function alto(x,z,dc=dCam(x,z)){
   let h=.35+(fbm(x*.05,z*.05)-.3)*2.2; h=lerp(.45,h,ss(3.5,11,dc));
   for(const k in LUG){const[lx,lz]=LUG[k];h=lerp(.42,h,ss(k==0?16:6.5,k==0?24:11,Math.hypot(x-lx,z-lz)));}
-  const f=Math.max(Math.abs(x)-92,-z-62); if(f>0) h+=ss(0,85,f)*(3+22*fbm(x*.022,z*.022+3));
+  const f=Math.max(x-92,-x-126,-z-62); if(f>0) h+=ss(0,85,f)*(3+22*fbm(x*.022,z*.022+3));
   const w=Math.min(dRio(x,z),dLag(x,z)); h=lerp(-1.7,h,ss(-.9,1.4,w));
   const s=z-costa(x); if(s>-5) h=lerp(h,-s*.14-.1,ss(-5,1,s)); return Math.max(h,-5);
 }

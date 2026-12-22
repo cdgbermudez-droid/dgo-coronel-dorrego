@@ -4141,7 +4141,7 @@ for (let n = 0; n <= LLEGADA; n++) {
   CAS.push({ x: p.x, z: p.z, a: Math.atan2(-t.z, t.x), y: 0.6 });
 }
 var FINO = curva.getSpacedPoints(420);
-var LUG = { esc: [4, -18.2], 0: [-58, 18], 3: [-28, 42], 5: [-24, 17.5], 7: [-5, 37.5], 9: [5, 16.5], 12: [19.5, 18.5], 16: [55, 25], 18: [56, -4], 21: [31.5, 17.5], 22: [17, -1], 34: [-54, -9], 40: [-21, -20], 51: [27, -20], 58: [21, -41], 62: [0, -41], 66: [-21, -41], 69: [-42, -42] };
+var LUG = { francisca: [-72, -14], vikingos: [-91, -14], horno: [-110, -14], oliva: [-72, -46], despacho: [-91, -46], alborada: [-110, -46], esc: [4, -18.2], 0: [-58, 18], 3: [-28, 42], 5: [-24, 17.5], 7: [-5, 37.5], 9: [5, 16.5], 12: [19.5, 18.5], 16: [55, 25], 18: [56, -4], 21: [31.5, 17.5], 22: [17, -1], 34: [-54, -9], 40: [-21, -20], 51: [27, -20], 58: [21, -41], 62: [0, -41], 66: [-21, -41], 69: [-42, -42] };
 var dCam = (x, z) => {
   let m = 1e9;
   for (const p of FINO) {
@@ -4172,7 +4172,7 @@ function alto(x, z, dc = dCam(x, z)) {
     const [lx, lz] = LUG[k];
     h = lerp(0.42, h, ss(k == 0 ? 16 : 6.5, k == 0 ? 24 : 11, Math.hypot(x - lx, z - lz)));
   }
-  const f = Math.max(Math.abs(x) - 92, -z - 62);
+  const f = Math.max(x - 92, -x - 126, -z - 62);
   if (f > 0) h += ss(0, 85, f) * (3 + 22 * fbm(x * 0.022, z * 0.022 + 3));
   const w = Math.min(dRio(x, z), dLag(x, z));
   h = lerp(-1.7, h, ss(-0.9, 1.4, w));
@@ -4773,6 +4773,20 @@ function crearDgo(o = {}) {
     c.position.y = 1.2;
     C2.add(c);
   }
+  if (o.vikingo) {
+    const cm = mk("#b9bfc4", { metalness: 0.7, roughness: 0.3 }), or = mk("#d8a83c", { metalness: 0.6 });
+    C2.add(malla(new THREE.SphereGeometry(1, 24, 12, 0, 7, 0, 1.5), cm, 0, 0.98, 0, 0.84, 0.66, 0.84));
+    const r = new THREE.Mesh(new THREE.TorusGeometry(0.83, 0.07, 8, 30), or);
+    r.rotation.x = Math.PI / 2;
+    r.position.y = 1.03;
+    C2.add(r);
+    for (const s of [-1, 1]) {
+      const h = new THREE.Mesh(tubo([[0, 0, 0], [s * 0.38, 0.1, 0], [s * 0.52, 0.55, 0]], 0.1), mk("#f3e8cc"));
+      h.position.set(s * 0.72, 1.22, 0);
+      h.castShadow = true;
+      C2.add(h);
+    }
+  }
   if (o.casco) {
     const cm = mk("#e8e02a");
     C2.add(malla(new THREE.SphereGeometry(1, 20, 10, 0, 7, 0, 1.5), cm, 0, 0.9, 0, 0.86, 0.62, 0.95));
@@ -4998,7 +5012,7 @@ function lugares(esc2, V) {
     dgo({ pose: "saluda" }, x + 4.6, z - 2.2, -0.2, 0.85, alto(x + 4.6, z - 2.2));
     [["pino", -5, -6.2], ["eucalipto", 7.6, -2.4], ["pino", 10.4, -1.2], ["pino", 6, -5.4], ["eucalipto", 11.4, -3.4], ["arbusto", -7.6, 0.2]].forEach(([t, a, b]) => arb(t, x + a, z + b, 0.92));
   }
-  let cAgua;
+  let cAgua, caballo;
   {
     const [x, z] = LUG[9], o = new Obra(x, z, 0);
     const roca = (a, y, b, s, c = "#9a8c7a") => {
@@ -5413,16 +5427,17 @@ function lugares(esc2, V) {
   }
   {
     const [x, z] = LUG[62], o = new Obra(x, z, Y);
-    const cab = (a, b, r, c, cr) => o.en(a, 0, b, r, 1, () => {
-      o.bola("liso", c, 0.72, 0, 1.75, 0, 1.7, 0.95, 0.85, 18).barra("liso", c, 0.36, [0.85, 1.95, 0], [1.5, 2.65, 0], 12).bola("liso", c, 0.34, 1.8, 2.72, 0, 1.6, 0.78, 0.75, 14).bola("liso", cr, 0.2, 2.24, 2.58, 0, 1, 0.85, 0.9, 10);
+    const cab = (a, b, r, c, cr, w2 = o) => ((o2) => o2.en(a, 0, b, r, 1, () => {
+      o2.bola("liso", c, 0.72, 0, 1.75, 0, 1.7, 0.95, 0.85, 18).barra("liso", c, 0.36, [0.85, 1.95, 0], [1.5, 2.65, 0], 12).bola("liso", c, 0.34, 1.8, 2.72, 0, 1.6, 0.78, 0.75, 14).bola("liso", cr, 0.2, 2.24, 2.58, 0, 1, 0.85, 0.9, 10);
       for (const s of [-1, 1]) {
-        o.g(new THREE.ConeGeometry(0.1, 0.32, 6), "liso", c, 1.48, 3.05, s * 0.15);
-        o.barra("liso", c, 0.15, [0.8, 1.5, s * 0.35], [0.95, 0.75, s * 0.36], 8).barra("liso", c, 0.1, [0.95, 0.75, s * 0.36], [0.88, 0.1, s * 0.36], 8).barra("liso", c, 0.18, [-0.85, 1.6, s * 0.36], [-1, 0.8, s * 0.36], 8).barra("liso", c, 0.1, [-1, 0.8, s * 0.36], [-0.88, 0.1, s * 0.36], 8).cil("liso", "#241a14", 0.13, 0.15, 0.16, 0.88, 0, s * 0.36, 8).cil("liso", "#241a14", 0.13, 0.15, 0.16, -0.88, 0, s * 0.36, 8);
+        o2.g(new THREE.ConeGeometry(0.1, 0.32, 6), "liso", c, 1.48, 3.05, s * 0.15);
+        o2.barra("liso", c, 0.15, [0.8, 1.5, s * 0.35], [0.95, 0.75, s * 0.36], 8).barra("liso", c, 0.1, [0.95, 0.75, s * 0.36], [0.88, 0.1, s * 0.36], 8).barra("liso", c, 0.18, [-0.85, 1.6, s * 0.36], [-1, 0.8, s * 0.36], 8).barra("liso", c, 0.1, [-1, 0.8, s * 0.36], [-0.88, 0.1, s * 0.36], 8).cil("liso", "#241a14", 0.13, 0.15, 0.16, 0.88, 0, s * 0.36, 8).cil("liso", "#241a14", 0.13, 0.15, 0.16, -0.88, 0, s * 0.36, 8);
       }
-      for (let i = 0; i < 7; i++) o.bola("liso", cr, 0.17, 0.8 + i * 0.1, 2.35 + i * 0.115, 0, 0.8, 1.3, 0.6, 8);
-      o.barra("liso", cr, 0.13, [-1.15, 2, 0], [-1.6, 0.9, 0], 8);
-      o.caja("tela", "#a3281e", 1, 0.12, 1.35, 0, 2.32, 0).bola("liso", "#5a3420", 0.4, 0, 2.5, 0, 1.1, 0.35, 1);
-    });
+      for (let i = 0; i < 7; i++) o2.bola("liso", cr, 0.17, 0.8 + i * 0.1, 2.35 + i * 0.115, 0, 0.8, 1.3, 0.6, 8);
+      o2.barra("liso", cr, 0.13, [-1.15, 2, 0], [-1.6, 0.9, 0], 8);
+      o2.caja("tela", "#a3281e", 1, 0.12, 1.35, 0, 2.32, 0).bola("liso", "#5a3420", 0.4, 0, 2.5, 0, 1.1, 0.35, 1);
+    }))(w2);
+    caballo = cab;
     cab(3, 0.6, 2.7, "#8a5230", "#1f1612");
     cab(-3.8, -1.4, 0.5, "#d9c8ac", "#6b5a48");
     for (let i = 0; i < 11; i++) {
@@ -5448,6 +5463,223 @@ function lugares(esc2, V) {
     const w = new Obra(x + 6.6, z + 2, Y);
     poste(w, ["FIESTA DE LAS", "LLANURAS"], 0, 0, 3.3, 1.4, 1.5);
     w.fin(esc2);
+  }
+  const mesa = (o, a, b, w = 2.2, d = 1.1, c = "#fff6e6") => o.en(a, 0, b, 0, 1, () => {
+    o.caja("mad", "#8a5f3c", w, 0.1, d, 0, 0.92, 0).caja("tela", c, w * 0.98, 0.04, d * 1.02, 0, 1.01, 0);
+    for (const X of [-1, 1]) for (const Z of [-1, 1]) o.caja("mad", "#6f4a2e", 0.1, 0.92, 0.1, X * (w / 2 - 0.15), 0, Z * (d / 2 - 0.12));
+  });
+  const banco = (o, a, b, w = 2.2, ry = 0) => o.en(a, 0, b, ry, 1, () => {
+    o.caja("mad", "#9a6b40", w, 0.09, 0.42, 0, 0.48, 0);
+    for (const X of [-1, 1]) o.caja("mad", "#6f4a2e", 0.09, 0.48, 0.36, X * (w / 2 - 0.2), 0, 0);
+  });
+  const maceta = (o, a, b, c) => {
+    o.cil("lad", "#c26a42", 0.34, 0.24, 0.5, a, 0, b, 14);
+    for (let i = 0; i < 9; i++) o.bola("liso", i % 3 ? "#5b8a34" : c, rr(0.1, 0.17), a + rr(-0.26, 0.26), 0.62 + rr(0, 0.28), b + rr(-0.26, 0.26), 1, 1, 1, 7);
+  };
+  {
+    const [x, z] = LUG.francisca, o = new Obra(x, z, Y), c = "#efc9b0", m = "#fff3de";
+    o.caja("pie", "#c4b8a4", 11.4, 0.4, 6.2, 0, -0.05, -2.4).caja("rev", c, 10, 3.7, 4, 0, 0.3, -3).caja("rev", m, 10.4, 0.28, 4.4, 0, 3.95, -3).caja("rev", c, 10.1, 0.6, 0.25, 0, 4.2, -1.05).caja("rev", m, 10.4, 0.14, 0.4, 0, 4.8, -1.05);
+    for (let i = 0; i < 11; i++) o.cil("rev", m, 0.09, 0.13, 0.42, -4.5 + i * 0.9, 4.3, -0.86, 8);
+    [-3.9, -1.9, 1.9, 3.9].forEach((a) => o.ventana(a, 1, -0.98, 0.85, 1.8, 0, "#3d5e46"));
+    o.puerta(0, 0.35, -0.98, 1.4, 2.6, "#3d5e46");
+    for (let i = 0; i < 6; i++) {
+      const X = -4.8 + i * 1.92;
+      o.cil("metal", "#2f4a3c", 0.08, 0.1, 2.9, X, 0.35, 0.45, 10).g(new THREE.TorusGeometry(0.42, 0.035, 6, 14, Math.PI), "metal", "#2f4a3c", X + (i < 5 ? 0.5 : -0.5), 2.8, 0.45);
+    }
+    o.g(new THREE.BoxGeometry(10.6, 0.1, 1.9), "teja", "#8d9a94", 0, 3.32, -0.2, 0.14);
+    mesa(o, 1.9, 3, 2.8, 1.3);
+    banco(o, 1.9, 2, 2.4);
+    banco(o, 1.9, 4.1, 2.4);
+    for (let i = 0; i < 4; i++) {
+      const X = 0.9 + i * 0.68;
+      o.cil("esmalte", "#fff", 0.13, 0.09, 0.16, X, 1.05, 2.7, 12).cil("liso", "#5a3018", 0.11, 0.11, 0.02, X, 1.2, 2.7, 12).cil("esmalte", "#f4efe4", 0.22, 0.2, 0.03, X, 1.04, 3.3, 14);
+    }
+    o.bola("liso", "#c98a48", 0.24, 1.4, 1.2, 3.3, 1.5, 0.8, 1, 12).bola("liso", "#d9a05a", 0.17, 2.2, 1.16, 3.35, 1.3, 0.8, 1, 10).cil("esmalte", "#c23b2e", 0.13, 0.13, 0.22, 2.75, 1.05, 3.3, 12).cil("metal", "#aeb4b8", 0.2, 0.24, 0.3, 3, 1.05, 2.8, 14).bola("metal", "#aeb4b8", 0.2, 3, 1.35, 2.8, 1, 0.5, 1, 12);
+    maceta(o, -5.2, 1.2, "#e8483a");
+    maceta(o, -1.2, 1.3, "#e87fb0");
+    maceta(o, 5.2, 1.2, "#f4c430");
+    o.faro(-6.4, 2.4).faro(6.2, 2);
+    o.fin(esc2);
+    dgo({ sombrero: 1 }, x - 2.6, z + 3, 0.25, 0.9);
+    const w = new Obra(x - 6.3, z + 4, Y);
+    poste(w, "LA FRANCISCA", 0, 0, 3.2, 0.8, 1.1);
+    w.fin(esc2);
+    arb("arbol", x - 7.6, z - 3.4, 1);
+    arb("arbol", x + 7.6, z - 4, 1.05);
+  }
+  {
+    const [x, z] = LUG.oliva, o = new Obra(x, z, Y);
+    o.caja("pie", "#bdb3a2", 10.6, 0.35, 7, -0.6, -0.1, -2).caja("rev", "#f2ead8", 6.6, 3.6, 4.4, -2, 0.2, -3).dosAguas("#6f7d6a", 5, 1.5, 7.2, -2, 3.78, -3, Math.PI / 2).caja("mad", "#6b4326", 6.7, 0.9, 0.12, -2, 2.8, -0.76);
+    o.caja("vent", "#fff", 2.6, 1.7, 0.1, -3.6, 0.75, -0.78).caja("mad", "#5a3a24", 0.08, 1.7, 0.16, -3.6, 0.75, -0.76).puerta(-0.7, 0.2, -0.78, 1.4, 2.3, "#5a7a2c");
+    for (let i = 0; i < 6; i++) o.cil("esmalte", i % 2 ? "#7f8f1c" : "#b9a81e", 0.09, 0.1, 0.42, -4.6 + i * 0.4, 0.8, -0.55, 8);
+    for (let i = 0; i < 3; i++) o.cil("metal", "#c9ced2", 0.82, 0.82, 2.7, 2.7 + i * 1.75, 0.65, -3.4 + i * 0.1, 24).g(new THREE.ConeGeometry(0.84, 0.5, 24), "metal", "#dfe3e6", 2.7 + i * 1.75, 3.6, -3.4 + i * 0.1).cil("metal", "#8d9396", 0.1, 0.1, 0.5, 2.7 + i * 1.75, 0.15, -2.8, 8).barra("metal", "#8d9396", 0.05, [2.7 + i * 1.75, 1.1, -2.6], [2.7 + i * 1.75, 1.1, -2.3]);
+    o.barra("metal", "#aab0b4", 0.07, [1.3, 3.2, -3.4], [6.4, 3.2, -3.3]);
+    for (const a of [1.6, 4.4]) {
+      o.cil("mad", "#c79a62", 0.62, 0.62, 0.07, a, 0.88, 1.8, 20).cil("metal", "#333", 0.05, 0.05, 0.88, a, 0, 1.8, 8).barra("mad", "#e8dcc0", 0.05, [a, 0.9, 1.8], [a, 2.9, 1.8]);
+      for (let k = 0; k < 8; k++) o.g(new THREE.ConeGeometry(1.3, 0.55, 3, 1, true, k * Math.PI / 4, Math.PI / 4), "tela", k % 2 ? "#7d9a3a" : "#fff4dc", a, 2.8, 1.8);
+      o.cil("esmalte", "#fff", 0.11, 0.08, 0.14, a - 0.25, 0.95, 1.9, 10).cil("esmalte", "#a9a020", 0.09, 0.1, 0.36, a + 0.2, 0.95, 1.7, 8);
+      for (const s of [-1, 1]) o.cil("mad", "#8a5f3c", 0.26, 0.26, 0.08, a + s * 1, 0.5, 1.9, 14).cil("mad", "#6f4a2e", 0.05, 0.05, 0.5, a + s * 1, 0, 1.9, 6);
+    }
+    for (const [a, b] of [[-5.4, 2], [-4.1, 2.5]]) {
+      o.caja("mad", "#a87a4c", 1.1, 0.55, 0.8, a, 0, b);
+      for (let i = 0; i < 34; i++) o.bola("esmalte", R() > 0.45 ? "#5f7f1e" : "#3f2a48", 0.11, a + rr(-0.45, 0.45), 0.58 + rr(0, 0.1), b + rr(-0.3, 0.3), 1, 1.25, 1, 7);
+    }
+    o.faro(-6.6, 0.6).faro(6.6, 0.6);
+    o.fin(esc2);
+    signo("ESTILO OLIVA", 4.2, 0.72, x - 2, Y + 3.25, z - 0.66, 0, { f: "#4d6a1e", c: "#fff3c8" });
+    dgo({ pose: "saluda" }, x - 1.6, z + 2.4, 0.15, 0.9);
+    [[-8.4, -2.4], [-8.8, 2], [8.8, -1.6], [9, 2.4], [-6.4, -7], [-2, -7.4], [2.4, -7.2], [6.6, -7]].forEach(([a, b]) => arb("olivo", x + a, z + b, 1));
+  }
+  {
+    const [x, z] = LUG.despacho, o = new Obra(x, z, Y), c = "#c27a50";
+    o.caja("pie", "#bdb3a2", 10.6, 0.4, 5.6, 0, -0.05, -2.2).caja("lad", c, 9.4, 4.2, 4.4, 0, 0.3, -2.8).caja("rev", "#ead9b8", 9.8, 0.28, 4.8, 0, 4.3, -2.8).caja("lad", c, 9.5, 1.1, 0.3, 0, 4.55, -0.6).caja("rev", "#ead9b8", 9.8, 0.18, 0.5, 0, 5.6, -0.6);
+    for (const a of [-4.6, -1.6, 1.6, 4.6]) o.caja("rev", "#ead9b8", 0.36, 4.1, 0.2, a, 0.3, -0.56);
+    for (const a of [-3.1, 3.1]) o.caja("vent", "#fff", 2, 1.9, 0.1, a, 1.1, -0.56).caja("mad", "#2f4f42", 2.2, 0.14, 0.2, a, 3, -0.52).caja("mad", "#2f4f42", 2.2, 0.16, 0.2, a, 0.95, -0.52).caja("mad", "#2f4f42", 0.09, 1.9, 0.16, a, 1.1, -0.52).caja("mad", "#2f4f42", 0.09, 1.9, 0.16, a - 1, 1.1, -0.52).caja("mad", "#2f4f42", 0.09, 1.9, 0.16, a + 1, 1.1, -0.52);
+    o.puerta(0, 0.35, -0.56, 1.7, 2.9, "#2f4f42");
+    for (let k = 0; k < 12; k++) o.g(new THREE.BoxGeometry(0.78, 0.05, 1.5), "tela", k % 2 ? "#2f6a55" : "#f3e6c8", -4.29 + k * 0.78, 3.42, 0.08, 0.38);
+    const barril = (a, b) => {
+      o.cil("mad", "#8a5a34", 0.42, 0.36, 0.5, a, 0.5, b, 16).cil("mad", "#8a5a34", 0.36, 0.42, 0.5, a, 0, b, 16);
+      for (const h of [0.12, 0.5, 0.88]) o.cil("metal", "#3a3a3a", 0.43, 0.43, 0.07, a, h, b, 16);
+    };
+    barril(-4.7, 1.5);
+    barril(-3.8, 1.9);
+    o.caja("mad", "#a87a4c", 0.9, 0.6, 0.7, 4.6, 0, 1.4).caja("mad", "#96693e", 0.8, 0.5, 0.6, 4.7, 0.6, 1.4);
+    for (const [a, b] of [[3.5, 1.5], [3.2, 2.2]]) o.bola("tela", "#d8c49a", 0.42, a, 0.36, b, 0.9, 1.05, 0.8, 12);
+    banco(o, 0, 1.7, 2.2);
+    o.en(5.6, 0, 4.2, -0.5, 0.95, () => {
+      for (const s of [-1, 1]) {
+        o.g(new THREE.TorusGeometry(0.8, 0.07, 8, 26), "mad", "#6b3f22", 0, 0.85, s * 0.85);
+        for (let k = 0; k < 6; k++) o.barra("mad", "#8a5a34", 0.035, [Math.cos(k * 0.524) * 0.78, 0.85 + Math.sin(k * 0.524) * 0.78, s * 0.85], [-Math.cos(k * 0.524) * 0.78, 0.85 - Math.sin(k * 0.524) * 0.78, s * 0.85], 4);
+      }
+      o.barra("metal", "#333", 0.06, [0, 0.85, -0.9], [0, 0.85, 0.9]).caja("mad", "#a3281e", 2.2, 0.12, 1.4, 0, 1.1, 0).caja("mad", "#a3281e", 2.2, 0.45, 0.08, 0, 1.2, 0.68).caja("mad", "#a3281e", 2.2, 0.45, 0.08, 0, 1.2, -0.68).barra("mad", "#6b3f22", 0.05, [-1, 1.1, 0.5], [-2.7, 0.5, 0.5]).barra("mad", "#6b3f22", 0.05, [-1, 1.1, -0.5], [-2.7, 0.5, -0.5]);
+    });
+    o.faro(-5.9, 2.2).faro(1.9, 3);
+    o.fin(esc2);
+    signo(["EL DESPACHO", "RAMOS GENERALES"], 5.4, 0.98, x, Y + 5.1, z - 0.42, 0, { f: "#24453a", c: "#ffe3a0" });
+    luces([x - 6, 4.3, z + 3.4], [x + 6, 4.3, z + 3.4], 14);
+    {
+      const q = new Obra();
+      for (const a of [-6, 6]) q.barra("mad", "#5b4029", 0.08, [x + a, 0, z + 3.4], [x + a, 4.4, z + 3.4]);
+      q.fin(esc2);
+    }
+    dgo({ sombrero: 1, pose: "jarra" }, x - 1.9, z + 2.9, 0.2, 0.9);
+  }
+  {
+    const [x, z] = LUG.vikingos, o = new Obra(x, z, Y), v = "#7a2f22";
+    o.caja("pie", "#bdb3a2", 9, 0.4, 5.4, -0.8, -0.05, -2.6).caja("rev", "#f8f0de", 8, 2.9, 4, -0.8, 0.3, -2.9).dosAguas("#8a4a30", 5.2, 3, 8.8, -0.8, 3.18, -2.9, Math.PI / 2);
+    for (let i = 0; i <= 6; i++) o.caja("mad", v, 0.16, 2.9, 0.12, -4.72 + i * 1.307, 0.3, -0.88);
+    for (const h of [0.35, 1.7, 3.05]) o.caja("mad", v, 8, 0.15, 0.12, -0.8, h, -0.88);
+    for (const i of [0, 5]) o.barra("mad", v, 0.07, [-4.7 + i * 1.307, 0.4, -0.86], [-3.4 + i * 1.307, 1.7, -0.86], 4);
+    o.ventana(-2.75, 1.9, -0.86, 0.8, 0.95, 0, v).ventana(1.15, 1.9, -0.86, 0.8, 0.95, 0, v);
+    o.puerta(-0.8, 0.35, -0.86, 1.05, 2.1, "#2f5d7a");
+    for (const [a, c1, c2] of [[-4.05, "#c8262a", "#fff"], [2.45, "#2c6aa8", "#f2c230"]]) {
+      o.cil("mad", c1, 0.46, 0.46, 0.1, a, 2.35, -0.76, 20, Math.PI / 2).caja("mad", c2, 0.9, 0.16, 0.06, a, 2.32, -0.66).caja("mad", c2, 0.16, 0.9, 0.06, a, 1.95, -0.66).bola("metal", "#d8b25a", 0.13, a, 2.4, -0.62);
+    }
+    for (const s of [-1, 1]) {
+      const X = -0.8 + s * 4.4;
+      o.barra("mad", "#6b3f22", 0.13, [X, 6.1, -2.9], [X + s * 0.5, 6.9, -2.9]).barra("mad", "#6b3f22", 0.12, [X + s * 0.5, 6.9, -2.9], [X + s * 0.35, 7.5, -2.9]).bola("mad", "#6b3f22", 0.22, X + s * 0.55, 7.6, -2.9, 1.7, 0.8, 0.8, 10);
+    }
+    mesa(o, 1.4, 2.6, 3.8, 1.2, "#c8262a");
+    banco(o, 1.4, 1.7, 3.6);
+    banco(o, 1.4, 3.5, 3.6);
+    for (let i = 0; i < 5; i++) o.cil("esmalte", "#fff", 0.24, 0.2, 0.04, -0.1 + i * 0.75, 1.05, 2.85, 14).cil("mad", "#a87a4c", 0.12, 0.11, 0.26, -0.1 + i * 0.75, 1.05, 2.3, 10);
+    o.bola("liso", "#c98a48", 0.26, 1.1, 1.18, 2.6, 1.7, 0.7, 1, 12).cil("liso", "#e8c07a", 0.3, 0.3, 0.14, 2.2, 1.05, 2.6, 16).cil("liso", "#c23b52", 0.24, 0.24, 0.05, 2.2, 1.19, 2.6, 16);
+    o.barra("mad", "#f4efe4", 0.08, [4.8, 0, 0.4], [4.8, 7.4, 0.4]).bola("metal", "#e8c24a", 0.16, 4.8, 7.5, 0.4);
+    o.faro(-6, 1.6).faro(5.8, 2.6);
+    o.fin(esc2);
+    const cd = lienzo(370, 280, (g, W2, H2) => {
+      g.fillStyle = "#c8102e";
+      g.fillRect(0, 0, W2, H2);
+      g.fillStyle = "#fff";
+      g.fillRect(120, 0, 40, H2);
+      g.fillRect(0, 120, W2, 40);
+    }), bg = new THREE.PlaneGeometry(2.8, 2.1, 18, 6), b0 = bg.attributes.position.array.slice(), bm = pon(new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ map: tex(cd, false), side: THREE.DoubleSide, roughness: 0.85 })), x + 6.25, Y + 6.2, z + 0.4);
+    bm.castShadow = true;
+    anim.push((t) => {
+      const p = bg.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const X = b0[i * 3] + 1.4;
+        p.setZ(i, Math.sin(X * 2.2 - t * 4) * 0.12 * X);
+        p.setY(i, b0[i * 3 + 1] - X * 0.06);
+      }
+      p.needsUpdate = true;
+    });
+    dgo({ vikingo: 1 }, x - 2.4, z + 2.8, 0.25, 0.95);
+    const w = new Obra(x - 6, z + 3.6, Y);
+    poste(w, "LOS VIKINGOS", 0, 0, 3, 0.8, 1.1);
+    w.fin(esc2);
+    arb("pino", x - 7.4, z - 3, 1);
+    arb("pino", x + 7, z - 4.6, 1.1);
+    arb("pino", x + 4.6, z - 6.4, 0.95);
+  }
+  {
+    const [x, z] = LUG.horno, o = new Obra(x, z, Y), b = (c, a, h, d, ry = 0) => o.caja("liso", c, 0.62, 0.24, 0.32, a, h, d, ry), col = ["#b5573a", "#c4664a", "#a84c32", "#bd6040"];
+    o.caja("lad", "#a5492f", 5.4, 3.4, 3, -1.6, 0.9, -3).caja("lad", "#a5492f", 0.7, 0.95, 3, -3.95, 0, -3).caja("lad", "#a5492f", 0.8, 0.95, 3, -2.35, 0, -3).caja("lad", "#a5492f", 0.8, 0.95, 3, -0.85, 0, -3).caja("lad", "#a5492f", 0.7, 0.95, 3, 0.75, 0, -3);
+    for (const a of [-3.15, -1.6, -0.05]) o.caja("luz", "#fff", 0.72, 0.72, 0.4, a, 0.02, -2.5);
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 8 - j; i++) b(col[(i + j) % 4], -3.95 + i * 0.67 + j * 0.33, 4.32 + j * 0.25, -1.9 - j * 0.3);
+    for (let j = 0; j < 14; j++) for (let i = 0; i < 8; i++) if ((i + j) % 3 === 0) b(col[i * j % 4], -3.95 + i * 0.67 + j % 2 * 0.14, 0.98 + j * 0.24, -1.58);
+    for (let f = 0; f < 3; f++) for (let i = 0; i < 7; i++) for (let j = 0; j < 3; j++) b(j ? "#8f6a4c" : "#7d5b40", 2.6 + i * 0.56, j * 0.25, -0.6 + f * 1.15, 1.57 * (j % 2) + 0.12);
+    o.cil("liso", "#5d4230", 1.7, 1.8, 0.18, -4.4, -0.02, 1.6, 28).bola("liso", "#6d4e39", 0.5, -4.7, 0.1, 1.4, 1.6, 0.4, 1.2, 12).cil("mad", "#6f4a2e", 0.12, 0.14, 1.5, -4.4, 0, 1.6, 8).barra("mad", "#8a5f3c", 0.07, [-4.4, 1.4, 1.6], [-2.7, 1.2, 2.3]);
+    mesa(o, 0.2, 2.4, 1.9, 0.9, "#a87a4c");
+    for (let i = 0; i < 3; i++) b("#7d5b40", -0.4 + i * 0.7, 1.05, 2.4);
+    o.en(3.6, 0, 3.8, 0.4, 1, () => {
+      o.g(new THREE.TorusGeometry(0.32, 0.08, 8, 18), "liso", "#1a1816", 1.1, 0.38, 0).caja("metal", "#3f7a52", 1.3, 0.45, 0.9, 0.1, 0.55, 0).barra("mad", "#8a5f3c", 0.05, [1.1, 0.4, 0.2], [-1.5, 0.85, 0.42]).barra("mad", "#8a5f3c", 0.05, [1.1, 0.4, -0.2], [-1.5, 0.85, -0.42]);
+      for (let i = 0; i < 5; i++) b(col[i % 4], -0.2 + i % 2 * 0.6, 1 + (i / 2 | 0) * 0.25, 0);
+    });
+    o.faro(-6.6, -0.6).faro(6.8, -1.6);
+    o.fin(esc2);
+    humo(x - 2.6, Y + 5, z - 3);
+    humo(x - 0.4, Y + 5, z - 3.2);
+    LAMP.push(new THREE.Vector3(x - 1.6, 1, z - 0.9));
+    dgo({ color: "#b5532e", pose: "jarra" }, x - 1.9, z + 2.2, 0.15, 0.9);
+    const w = new Obra(x - 6.6, z + 4, Y);
+    poste(w, ["HORNO EL PARQUE", "DESDE 1955"], 0, 0, 3.6, 1.2, 1);
+    w.fin(esc2);
+    arb("eucalipto", x - 7.8, z - 4.2, 1);
+    arb("eucalipto", x + 7.4, z - 5, 1.05);
+    arb("eucalipto", x + 4.4, z - 6.4, 0.95);
+  }
+  {
+    const [x, z] = LUG.alborada, o = new Obra(x, z, Y), c = "#f3e6cc";
+    o.caja("pie", "#c4b8a4", 11.6, 0.45, 6, 0, -0.05, -3).caja("rev", c, 7.4, 3.3, 4, 0, 0.35, -3.8).dosAguas("#a8553a", 5, 1.9, 8.2, 0, 3.62, -3.8, Math.PI / 2);
+    for (const s of [-1, 1]) o.caja("rev", c, 2.6, 3.3, 5, s * 4.4, 0.35, -3.2).dosAguas("#a8553a", 3.3, 1.7, 5.6, s * 4.4, 3.62, -3.2).ventana(s * 4.4, 1.3, -0.68, 1, 1.4, 0, "#6b3f22");
+    for (const a of [-2.1, 2.1]) o.ventana(a, 1.2, -1.78, 0.9, 1.5, 0, "#6b3f22");
+    o.puerta(0, 0.4, -1.78, 1.3, 2.4);
+    for (let i = 0; i < 4; i++) o.cil("rev", "#fff6e4", 0.13, 0.16, 2.6, -2.7 + i * 1.8, 0.4, -0.4, 12);
+    o.g(new THREE.BoxGeometry(6.2, 0.1, 1.7), "teja", "#a8553a", 0, 3.15, -1.05, 0.2);
+    o.faro(-6.4, 0.4).faro(6.4, 0.4);
+    const carpa = (a, b, k, r) => o.en(a, 0, b, r, 1, () => {
+      const s = new THREE.Shape([new THREE.Vector2(-1.15, 0), new THREE.Vector2(1.15, 0), new THREE.Vector2(0, 1.7)]);
+      const g = new THREE.ExtrudeGeometry(s, { depth: 2.4, bevelEnabled: false });
+      g.translate(0, 0, -1.2);
+      o.g(g, "tela", k).g(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-0.45, 0), new THREE.Vector2(0.45, 0), new THREE.Vector2(0, 1.25)])), "luz", "#fff", 0, 0.02, 1.22).barra("mad", "#e8dcc0", 0.04, [0, 0, 1.24], [0, 1.8, 1.24]);
+    });
+    carpa(-4.6, 3.2, "#d9742f", 0.45);
+    carpa(4.4, 3.4, "#3f8fa8", -0.4);
+    for (let i = 0; i < 9; i++) o.bola("pie", "#8d857a", 0.22, Math.cos(i * 0.7) * 0.72, 0.04, 3.6 + Math.sin(i * 0.7) * 0.72, 1, 0.8, 1, 8);
+    for (let i = 0; i < 5; i++) o.barra("mad", "#4a3020", 0.09, [Math.cos(i * 1.25) * 0.5, 0.08, 3.6 + Math.sin(i * 1.25) * 0.5], [0, 0.65, 3.6]);
+    banco(o, -1.9, 4.3, 1.6, -0.9);
+    caballo(7.2, -2, 2.5, "#8a5230", "#1f1612", o);
+    for (let i = 0; i < 6; i++) {
+      const a = 5.6 + i * 1.2;
+      o.cil("mad", "#7a5a3e", 0.1, 0.12, 1.5, a, 0, 0.9, 8);
+      if (i < 5) for (const h of [0.55, 1.1]) o.barra("mad", "#8f6d4c", 0.06, [a, h, 0.9], [a + 1.2, h, 0.9]);
+    }
+    o.fin(esc2);
+    const fm = new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 1.5, 0.35), transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending });
+    for (let i = 0; i < 4; i++) {
+      const f = pon(new THREE.Mesh(new THREE.ConeGeometry(0.26, 1.1, 8), fm), x + rr(-0.22, 0.22), Y + 0.6, z + 3.6 + rr(-0.22, 0.22));
+      anim.push((t) => {
+        f.scale.set(0.8 + 0.2 * Math.sin(t * 9 + i), 0.8 + 0.35 * Math.sin(t * 11 + i * 2), 1);
+      });
+    }
+    LAMP.push(new THREE.Vector3(x, 1.7, z + 3.9));
+    dgo({ sombrero: 1 }, x + 1.7, z + 3.5, -0.2, 0.85);
+    const w = new Obra(x - 7.4, z + 1.2, Y);
+    poste(w, "LA ALBORADA", 0, 0, 3, 0.8, 1.1);
+    w.fin(esc2);
+    arb("arbol", x - 7.8, z - 4.4, 1.15);
+    arb("eucalipto", x + 8.6, z - 6, 1.1);
   }
   {
     const [x, z] = LUG[66], o = new Obra(x, z, 0);
@@ -5529,7 +5761,7 @@ var PREMIOS = {
   18: { mes: "Abril", titulo: "Fiesta Provincial del Olivo", texto: "En abril se realiza la Fiesta Provincial del Olivo. Jornadas técnicas, feria de platos y presentación de artistas llevan a que te quedes 1 turno en tu lugar. Perdés 1 turno para visitar stands y disfrutar de productos elaborados con el aceite de oliva de la región, el cual es reconocido en el mundo por sus propiedades y beneficios.", ref: "fiestas", fx: { pierde: 1 } },
   21: { titulo: "Aniversario de la ciudad", texto: "Aniversario de la ciudad cabecera, exactamente el 9 de Abril, por lo tanto, lográs el premio de avanzar hasta el casillero 33.", ref: "fiestas", fx: { ir: 33 } },
   22: { mes: "Mayo", titulo: "Estaciones de tren", texto: "Visitás viejas estaciones de tren del distrito. Faro, Gil, Zubiaurre y Oriente son tus destinos. Tirás el dado. Si sacás más de 3 avanzás hasta el casillero 48. Si sacás menos retrocedés hasta el casillero 12.", ref: "tren", fx: { tren: true } },
-  34: { mes: "Junio", titulo: "Turismo Rural", texto: 'El Turismo Rural se está imponiendo en el distrito. El Circuito Turístico "Los Olivares" es una opción interesante para no perdérselo. Perdés 2 turnos para visitar estancias, fincas y otras propuestas rurales.', ref: "olivares", fx: { pierde: 2 } },
+  34: { mes: "Junio", titulo: "La Flor del Perdido", texto: "La Flor del Perdido es el grupo de turismo rural de la localidad de El Perdido. Te invita a recorrer estancias, olivares y la historia de las colectividades alemana, vasca y danesa. Perdés 2 turnos para conocer sus propuestas.", ref: "flor", fx: { pierde: 2 } },
   40: { mes: "Julio", titulo: "Museo Regional", texto: 'El Museo Regional "Dr. Carlos Funes Derieul" resguarda la memoria del pasado. Es un lugar imperdible para conocer la historia distrital. Perdés 1 turno.', ref: "museo", fx: { pierde: 1 } },
   51: { mes: "Agosto", titulo: "Más estaciones de tren", texto: "También querés visitar las otras estaciones de tren del distrito: San Román, Calvo, El Zorro, El Perdido, Aparicio e Irene. Perdés 2 turnos, ya que es muy largo el recorrido.", ref: "tren", fx: { pierde: 2 } },
   58: { mes: "Setiembre", titulo: "Mes de Fiestas", texto: "Setiembre es un mes de Fiestas en el Distrito. Las Colectividades que pueblan el distrito tienen su Fiesta Anual. La Fiesta de la Juventud y Primavera se festejan en Coronel Dorrego y Oriente. No podés perder estas opciones. Perdés 3 turnos, ya que necesitás tiempo para trasladarte a cada destino.", ref: "fiestas", fx: { pierde: 3 } },
@@ -5538,6 +5770,12 @@ var PREMIOS = {
   69: { mes: "Diciembre", titulo: "Aniversario del distrito", texto: "Se termina el año y el juego. El distrito cumple su aniversario; hay festejos en la Plaza Central y te quedás a mirar todo desde la mañana hasta última hora. Retrocedés 5 casilleros.", ref: "fiestas", fx: { ir: 64 } }
 };
 var PASEOS = {
+  francisca: { titulo: "La Francisca", donde: "El Perdido", ref: "flor", texto: "Una antigua casona familiar, con todo el encanto de los cascos rurales, a pocos metros de la plaza central. Ofrece desayunos de campo con productos caseros, y almuerzos y meriendas que rescatan los sabores tradicionales. Cali Peciña, guía lugareño, comparte relatos y experiencias de cada rincón. Capacidad para 14 personas, con reserva previa." },
+  oliva: { titulo: "Estilo Oliva", donde: "El Perdido", ref: "flor", texto: "Producen olivas y elaboran su propio aceite. En el local de venta, junto a la almazara, se degustan distintos varietales de aceite de oliva virgen extra (AOVE). Se puede ver la fábrica y hay cafetería. En época de cosecha hay visitas guiadas que muestran todo el proceso, y durante el año, visitas con distintas temáticas." },
+  despacho: { titulo: "El Despacho", donde: "El Perdido", ref: "flor", texto: "Un antiguo almacén de ramos generales, el de García Hnos., que fue punto de encuentro de vecinos y trabajadores rurales. Conserva su arquitectura y su memoria, y hoy vuelve a abrir sus puertas para encuentros culturales y eventos gastronómicos." },
+  vikingos: { titulo: "Los Vikingos", donde: "Zona rural de El Perdido", ref: "flor", texto: "Un campo que mantiene viva la tradición danesa a través de la gastronomía típica, el idioma y la música. Tiene un espacio cubierto y otro al aire libre para reuniones con familia y amigos, en medio de la naturaleza y la tranquilidad." },
+  horno: { titulo: "Horno El Parque", donde: "El Perdido", ref: "flor", texto: "Desde 1955, una familia fabrica acá ladrillos de barro artesanales, un oficio que pasa de generación en generación. Las visitas guiadas, para público en general e instituciones educativas de todos los niveles, muestran el proceso completo: desde la preparación hasta la cocción final. Contacto: 2932-638012 / 2932-617256. Facebook: Horno El Parque." },
+  alborada: { titulo: "La Alborada", donde: "El Perdido", ref: "flor", texto: "Una estancia donde la Argentina rural es un estilo de vida. Ofrece hospedaje en el casco, días de campo, almuerzos campestres, camping, caminatas y noches pintadas de estrellas." },
   esc: { titulo: "Cascada La Escondida", ref: "escondida", texto: "Un salto de agua escalonado de unos 4 metros de altura sobre el río Quequén Salado, cerca de la localidad de Irene. Es de acceso libre y no tiene servicios en el lugar." }
 };
 var REFS = {
@@ -5550,7 +5788,7 @@ var REFS = {
   museo: ['Museo Regional "Dr. Carlos Funes Derieul"', "El Museo cuenta con salas temáticas que permiten observar la memoria del pasado local y regional. Cuenta con restos fósiles de un Megaterio encontrados en el Río Quequén Salado, en el año 1963."],
   fiestas: ["Fiestas Populares", "Coronel Dorrego cuenta con distintos festejos durante todo el año. En el caso del Olivo, ha llevado a que se realice su Fiesta Provincial en el mes de Abril, con jornadas técnicas sobre cultivo, actividades culturales, espectáculos artísticos y almuerzo popular de comidas realizadas con aceite de oliva. En el mes de Setiembre, las Colectividades tienen su tiempo y su espacio para conmemorar el día del Inmigrante. La Fiesta de la Juventud y Primavera se llevan a cabo en la ciudad cabecera y Oriente, donde los jóvenes se congregan para disfrutar de espectáculos artísticos con las bandas más importantes del momento. Desde hace algunos años, Coronel Dorrego festeja el aniversario del partido, 29 de Diciembre, de manera muy particular: artistas de real importancia se presentan gratuitamente en la plaza y es el cierre de fuegos artificiales otro evento convocante para la multitud. El Perdido, Aparicio y Oriente cuentan con su Fiesta Anual Tradicionalista, donde los paisanos del lugar y la región disfrutan de desfiles tradicionalistas, jineteadas, fogones y otros entretenimientos criollos. Párrafo aparte merece la Fiesta Provincial de las Llanuras, organizada por la Peña Nativista de Coronel Dorrego, que se realiza desde el año 1980. La Fiesta lleva a que Coronel Dorrego muestre sus mejores pilchas gauchas y disfrute una semana entera de espectáculos artísticos libres y gratuitos en la plaza central, desfile tradicionalista, jineteada, charlas, exposiciones, concursos, muestras y otras manifestaciones culturales que muestran la estampa gauchesca en el sur del sur bonaerense."],
   tren: ["Estaciones de Tren", "Faro, Gil, Zubiaurre y Oriente, San Román, Calvo, El Zorro, Guisasola, Aparicio e Irene son estaciones de tren que conservan la memoria pueblerina que se vivieron en sus mejores días. En gran parte de ellas, ya refaccionadas, funcionan Museos o Casas culturales que resguardan historias familiares de residentes de esos poblados."],
-  olivares: ['Circuito Turístico "Los Olivares"', "Un grupo de emprendedores de Coronel Dorrego y Monte Hermoso se reunieron para conformar este Circuito Turístico, que ofrece actividades relacionadas con el Turismo Rural y que sirven para huir de la rutina diaria y disfrutar de destinos agrestes."],
+  flor: ["La Flor del Perdido", "Es un grupo de turismo rural integrado por prestadores turísticos de El Perdido. Se unieron para impulsar el desarrollo local a partir de la puesta en valor de los recursos naturales e histórico-culturales de la localidad. Ofrecen circuitos guiados que dan a conocer la historia del pueblo, el recorrido por estancias, la experiencia en los olivares y el patrimonio de las corrientes inmigratorias que dejaron su sello en la localidad y en los campos cercanos: la colectividad alemana, la vasca y la danesa."],
   pesca: ["Pesca en Lagunas", "El distrito cuenta con varias lagunas que ofrecen pesca abundante, calidad y tamaño en sus piezas. Hoy, varias de las lagunas cuentan con servicios completos para el pescador y/o acampante. Pejerreyes, dientudos y bagres, entre otros, son las especies que se pueden capturar en los espejos dorreguenses."]
 };
 
@@ -6034,7 +6272,7 @@ var fiesta = false;
 var giroU = 0;
 var altU = 0;
 var zoomU = 1;
-var VL = { esc: { y: 1.7, d: 12.5, yaw: -0.12, p: 0.24 }, 0: { y: 4, d: 26 }, 3: { y: 1.7, d: 14, yaw: 0.35, p: 0.24 }, 5: { y: 2.6, dx: 1.8, d: 14, yaw: 0.35, p: 0.2 }, 7: { y: 2.6, d: 13, p: 0.12, dz: -3 }, 9: { y: 2.2, d: 13.5, yaw: -0.25, p: 0.18 }, 12: { y: 1.6, d: 13, yaw: -0.3, p: 0.22 }, 16: { y: 5.4, d: 20, yaw: -0.35, p: 0.08 }, 18: { y: 2.6, d: 14, p: 0.14 }, 21: { y: 3.6, dx: 1.6, d: 14, yaw: 0.2, p: 0.08 }, 22: { y: 2.4, d: 14, yaw: 0.3, p: 0.16 }, 34: { y: 2.8, d: 15, yaw: 0.35, p: 0.14 }, 40: { y: 2.8, d: 14, yaw: 0.25, p: 0.12 }, 51: { y: 2.4, dx: 0.6, d: 17, yaw: 0.3, p: 0.14 }, 58: { y: 3, d: 16, yaw: -0.2, p: 0.12 }, 62: { y: 2.1, d: 13.5, yaw: 0.25, p: 0.14 }, 66: { y: 1.1, d: 9.6, yaw: -0.1, p: 0.5, dx: 0.4 }, 69: { y: 3.4, d: 16, yaw: -0.45, p: 0.16 } };
+var VL = { francisca: { y: 2.3, d: 14.5, yaw: 0.22, p: 0.16 }, oliva: { y: 2.2, d: 15, yaw: -0.2, p: 0.17 }, despacho: { y: 2.7, d: 15, yaw: 0.2, p: 0.13 }, vikingos: { y: 3.1, d: 16, yaw: 0.18, p: 0.13, dx: 0.4 }, horno: { y: 2.4, d: 15.5, yaw: 0.25, p: 0.17 }, alborada: { y: 2.7, d: 16.5, yaw: -0.15, p: 0.13, hora: 1 }, esc: { y: 1.7, d: 12.5, yaw: -0.12, p: 0.24 }, 0: { y: 4, d: 26 }, 3: { y: 1.7, d: 14, yaw: 0.35, p: 0.24 }, 5: { y: 2.6, dx: 1.8, d: 14, yaw: 0.35, p: 0.2 }, 7: { y: 2.6, d: 13, p: 0.12, dz: -3 }, 9: { y: 2.2, d: 13.5, yaw: -0.25, p: 0.18 }, 12: { y: 1.6, d: 13, yaw: -0.3, p: 0.22 }, 16: { y: 5.4, d: 20, yaw: -0.35, p: 0.08 }, 18: { y: 2.6, d: 14, p: 0.14 }, 21: { y: 3.6, dx: 1.6, d: 14, yaw: 0.2, p: 0.08 }, 22: { y: 2.4, d: 14, yaw: 0.3, p: 0.16 }, 34: { y: 2.8, d: 15, yaw: 0.35, p: 0.14 }, 40: { y: 2.8, d: 14, yaw: 0.25, p: 0.12 }, 51: { y: 2.4, dx: 0.6, d: 17, yaw: 0.3, p: 0.14 }, 58: { y: 3, d: 16, yaw: -0.2, p: 0.12 }, 62: { y: 2.1, d: 13.5, yaw: 0.25, p: 0.14 }, 66: { y: 1.1, d: 9.6, yaw: -0.1, p: 0.5, dx: 0.4 }, 69: { y: 3.4, d: 16, yaw: -0.45, p: 0.16 } };
 function tam() {
   const w = innerWidth, h = innerHeight;
   ren.setPixelRatio(PR);
@@ -6276,7 +6514,8 @@ function cuadro(ms) {
 function dibujar(dt) {
   cu++;
   tiempo += dt;
-  mundo.hora += (horaMeta - mundo.hora) * (1 - Math.exp(-dt * 0.8));
+  const hm = modo === "lugar" && VL[lugar]?.hora != null ? VL[lugar].hora : horaMeta;
+  mundo.hora += (hm - mundo.hora) * (1 - Math.exp(-dt * 0.8));
   camara(dt);
   mover(dt);
   mundo.paso(tiempo, dt, vista.t, fiesta || modo === "lugar" && lugar === 69);
@@ -6569,7 +6808,7 @@ function mostrarCarta(n, soloVer = false) {
   zoomU = 1;
   document.body.classList.add("cine");
   $("#carta").dataset.tipo = tipo;
-  $("#carta").innerHTML = `<div class="sello">${soloVer ? "De paseo" : sello}</div><div class="mes">${paseo ? "Lugar para visitar" : (p.mes ? p.mes + " · " : "") + "Casillero " + n}</div><h2>${p.titulo}</h2>${paseo ? "" : `<p class="res">${resumen(n, p.fx)}</p>`}<p>${p.texto}</p>${ref ? `<details><summary>Conocé más: ${ref[0]}</summary><p>${ref[1]}</p></details>` : ""}<button class="btn" id="btn-carta">${soloVer ? "Volver al camino" : "¡Dale!"}</button>`;
+  $("#carta").innerHTML = `<div class="sello">${soloVer ? "De paseo" : sello}</div><div class="mes">${paseo ? p.donde || "Lugar para visitar" : (p.mes ? p.mes + " · " : "") + "Casillero " + n}</div><h2>${p.titulo}</h2>${paseo ? "" : `<p class="res">${resumen(n, p.fx)}</p>`}<p>${p.texto}</p>${ref ? `<details><summary>Conocé más: ${ref[0]}</summary><p>${ref[1]}</p></details>` : ""}<button class="btn" id="btn-carta">${soloVer ? "Volver al camino" : "¡Dale!"}</button>`;
   const d = $("#dlg-carta");
   d.showModal();
   setTimeout(() => $("#btn-carta").focus({ preventScroll: true }), 50);
