@@ -1,9 +1,9 @@
 import {THREE,lienzo,tex,R,rr} from './base.js';
 /* Dgo, la aceituna, modelada en 3D a partir del personaje original */
-const piel=(b1,b2)=>{const c=lienzo(1024,512,(g,W,H)=>{const q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,b1);q.addColorStop(1,b2);g.fillStyle=q;g.fillRect(0,0,W,H);
+const piel=(b1,b2,k=1)=>{const yb=v=>-20+(v+20)*k;const c=lienzo(1024,512,(g,W,H)=>{const q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,b1);q.addColorStop(1,b2);g.fillStyle=q;g.fillRect(0,0,W,H);
   for(let i=0;i<900;i++){g.fillStyle=R()>.5?'#e8f0a022':'#10200422';g.beginPath();g.arc(R()*W,R()*H,rr(1,3.5),0,7);g.fill();}
-  const X=256,Y=292;g.save();g.translate(X,Y);g.beginPath();g.moveTo(-92,-20);g.quadraticCurveTo(0,22,92,-20);g.quadraticCurveTo(78,84,0,88);g.quadraticCurveTo(-78,84,-92,-20);g.fillStyle='#2a0d0d';g.fill();g.lineWidth=7;g.strokeStyle='#1c2b08';g.stroke();g.clip();
-  g.fillStyle='#d8524a';g.beginPath();g.ellipse(0,82,50,34,0,0,7);g.fill();g.fillStyle='#fffdf2';g.beginPath();g.moveTo(-84,-20);g.quadraticCurveTo(0,20,84,-20);g.lineTo(76,2);g.quadraticCurveTo(0,40,-76,2);g.fill();g.restore();
+  const X=256,Y=292;g.save();g.translate(X,Y);g.beginPath();g.moveTo(-92,-20);g.quadraticCurveTo(0,22,92,-20);g.quadraticCurveTo(78,yb(84),0,Math.max(6,yb(88)));g.quadraticCurveTo(-78,yb(84),-92,-20);g.fillStyle='#2a0d0d';g.fill();g.lineWidth=7;g.strokeStyle='#1c2b08';g.stroke();g.clip();
+  g.fillStyle='#d8524a';g.beginPath();g.ellipse(0,yb(88)-4,50,34*k,0,0,7);g.fill();g.fillStyle='#fffdf2';g.beginPath();g.moveTo(-84,-20);g.quadraticCurveTo(0,20,84,-20);g.lineTo(76,2);g.quadraticCurveTo(0,40,-76,2);g.fill();g.restore();
   for(const s of[-1,1]){const r=g.createRadialGradient(X+s*112,Y-14,0,X+s*112,Y-14,30);r.addColorStop(0,'#e0903a66');r.addColorStop(1,'#e0903a00');g.fillStyle=r;g.fillRect(X+s*112-32,Y-46,64,64);}});return tex(c,false);};
 const mk=(c,o={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:.38,clearcoat:.6,clearcoatRoughness:.25,...o});
 const cuerpoM={}; const verdeO=mk('#36520f'),blanco=mk('#ffffff',{roughness:.15,clearcoat:1}),negro=mk('#0c0b0a',{roughness:.1,clearcoat:1}),brillo=new THREE.MeshBasicMaterial({color:'#fff'}),oscuro=mk('#1f2d08'),lente=mk('#111',{roughness:.05,metalness:.4});
@@ -34,5 +34,12 @@ export function crearDgo(o={}){
   if(o.vikingo){const cm=mk('#b9bfc4',{metalness:.7,roughness:.3}),or=mk('#d8a83c',{metalness:.6});C.add(malla(new THREE.SphereGeometry(1,24,12,0,7,0,1.5),cm,0,.98,0,.84,.66,.84));const r=new THREE.Mesh(new THREE.TorusGeometry(.83,.07,8,30),or);r.rotation.x=Math.PI/2;r.position.y=1.03;C.add(r);for(const s of[-1,1]){const h=new THREE.Mesh(tubo([[0,0,0],[s*.38,.1,0],[s*.52,.55,0]],.1),mk('#f3e8cc'));h.position.set(s*.72,1.22,0);h.castShadow=true;C.add(h);}}
   if(o.casco){const cm=mk('#e8e02a');C.add(malla(new THREE.SphereGeometry(1,20,10,0,7,0,1.5),cm,0,.9,0,.86,.62,.95));for(const x of[-.3,0,.3]){const t=new THREE.Mesh(new THREE.TorusGeometry(.72,.05,6,20,Math.PI),oscuro);t.rotation.y=Math.PI/2;t.position.set(x,.86,0);C.add(t);}}
   G.traverse(q=>{if(q.isMesh)q.receiveShadow=true;}); return G;
+}
+/* Dgo que habla: cuatro bocas que se alternan según el volumen de la voz */
+export function crearHablador(){
+  const G=crearDgo({sombrero:1}),bocas=[.3,.55,.8,1.12].map(k=>piel('#7fa62c','#3f6410',k)),m=new THREE.MeshPhysicalMaterial({map:bocas[0],roughness:.32,clearcoat:.75,clearcoatRoughness:.22});
+  G.userData.C.children[0].material=m;let v=0;
+  G.userData.hablar=(n,t)=>{v+=(n-v)*.55;const b=bocas[v<.08?0:v<.26?1:v<.5?2:3];if(m.map!==b)m.map=b;const{C,brazos}=G.userData;C.rotation.z=Math.sin(t*2.1)*.035+Math.sin(t*5.2)*.03*v;C.rotation.x=-.05*v;C.position.y=1.32+v*.09;brazos[0].rotation.z=Math.sin(t*3.1)*.18*(.3+v);brazos[1].rotation.z=Math.sin(t*4.3)*.28*(.35+v);};
+  return G;
 }
 export function animarDgo(G,t,f=0){const{C,ojos,brazos}=G.userData,s=Math.sin(t*2.4+f);C.scale.set(1-s*.018,1+s*.025,1-s*.018);const k=(t+f*1.7)%4.3;ojos.scale.y=k<.13?.12:1;brazos[1].rotation.z=Math.sin(t*3+f)*.1;}
