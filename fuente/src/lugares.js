@@ -1,4 +1,5 @@
-import {THREE,Obra,M,R,rr,cartel,LUG,CAS,LAMP,alto,AGUA,lienzo,tex} from './base.js';
+import {matSuelo,THREE,Obra,M,R,rr,cartel,LUG,CAS,LAMP,alto,AGUA,lienzo,tex} from './base.js';
+import {ss} from './base.js';
 import {crearDgo} from './dgo.js';
 import {letras} from './letras.js';
 export const anim=[]; export const actores=[];
@@ -50,6 +51,9 @@ export function lugares(esc,V){
     o.bola('esmalte','#ef4a3a',.42,4.2,y0(4.2,.6)+.4,.6);
     o.en(9.6,y0(9.6,.4)+.05,.4,.5,1,()=>{o.bola('esmalte','#2b6ca3',1,0,.35,0,1.9,.55,.72,20).caja('mad','#e9d6ae',2.6,.1,.9,0,.72,0).caja('mad','#7a4d2b',.3,.12,1.2,-.4,.82,0).caja('mad','#7a4d2b',.3,.12,1.2,.6,.82,0);});
     o.fin(esc); dgo({anteojos:1,pose:'saluda'},x-.8,z-1.6,.1,.85,y0(-.8,-1.6)); const w=new Obra(x+13,z-3.4,alto(x+13,z-3.4));poste(w,'MARISOL',0,0,3.4,1);w.fin(esc);
+    // recuerdo de los veranos de Maradona: cartel, arco y pelota en la arena
+    const q=new Obra(x+2.6,z-5.2,alto(x+2.6,z-5.2));poste(q,['LA PLAYA QUE','ELIGIÓ MARADONA'],0,0,3.4,1.15,2.1);q.fin(esc);const ar=new Obra(x-2,z-4,alto(x-2,z-4));for(const s of[-1.5,1.5])ar.barra('esmalte','#fff',.08,[s,-.1,0],[s,1.9,0]).barra('esmalte','#fff',.045,[s,1.9,0],[s,0,-1]);ar.barra('esmalte','#fff',.08,[-1.5,1.9,0],[1.5,1.9,0]);for(let i=0;i<=10;i++)ar.barra('tela','#f4f0e6',.014,[-1.5+i*.3,1.9,0],[-1.5+i*.3,0,-1],3);for(let i=1;i<6;i++)ar.barra('tela','#f4f0e6',.014,[-1.5,1.9-i*.32,-i*.167],[1.5,1.9-i*.32,-i*.167],3);ar.fin(esc);
+    const pb=lienzo(256,128,(g,W,H)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#1a1a1a';for(let j=0;j<4;j++)for(let i=0;i<6;i++){g.beginPath();for(let k=0;k<5;k++)g.lineTo(i*43+(j%2)*21+Math.cos(k*1.257-1.57)*9,14+j*33+Math.sin(k*1.257-1.57)*9);g.fill();}}),pe=pon(new THREE.Mesh(new THREE.SphereGeometry(.34,24,16),new THREE.MeshPhysicalMaterial({map:tex(pb,false),roughness:.35,clearcoat:.5})),x+1.4,y0(1.4,-.3)+.32,z-.3);pe.castShadow=true;
   }
   /* 5 · Molino del río */ {
     const [x,z]=LUG[5],o=new Obra(x,z,Y);
@@ -73,7 +77,7 @@ export function lugares(esc,V){
     o.fin(esc); dgo({pose:'saluda'},x+4.6,z-2.2,-.2,.85,alto(x+4.6,z-2.2));
     [['pino',-5,-6.2],['eucalipto',7.6,-2.4],['pino',10.4,-1.2],['pino',6,-5.4],['eucalipto',11.4,-3.4],['arbusto',-7.6,.2]].forEach(([t,a,b])=>arb(t,x+a,z+b,.92));
   }
-  let cAgua,caballo;
+  let cAgua,caballo,biciF;
   /* 9 · Cascada */ {
     const [x,z]=LUG[9],o=new Obra(x,z,0);
     const roca=(a,y,b,s,c='#9a8c7a')=>{const g=new THREE.IcosahedronGeometry(1,2),p=g.attributes.position;const k=R()*50;for(let i=0;i<p.count;i++){const v=new THREE.Vector3().fromBufferAttribute(p,i),n=1+.32*Math.sin(v.x*3+k)*Math.cos(v.y*4+k)*Math.sin(v.z*3.4)+.12*Math.sin(v.y*9+k);p.setXYZ(i,v.x*n,Math.round(v.y*n*4)/4*.5+v.y*n*.5,v.z*n);}g.computeVertexNormals();o.g(g,'roca',c,a,y,b,0,R()*6,0,s,s*rr(.75,1),s);};
@@ -103,6 +107,7 @@ export function lugares(esc,V){
     const [x,z]=LUG[12],o=new Obra(x,z,Y);
     const bici=(o)=>{const az='#2a8fd0';for(const a of[-1.05,1.05]){o.g(new THREE.TorusGeometry(.68,.075,8,28),'liso','#161412',a,.72,0);for(let k=0;k<8;k++)o.barra('metal','#c8ccd0',.012,[a,.72,0],[a+Math.cos(k*.785)*.66,.72+Math.sin(k*.785)*.66,0],3);}
       [[[-1.05,.72,0],[-.2,.72,0]],[[-.2,.72,0],[-.5,1.7,0]],[[-1.05,.72,0],[-.45,1.55,0]],[[-.45,1.55,0],[.75,1.65,0]],[[-.2,.72,0],[.78,1.55,0]],[[1.05,.72,0],[.7,2,0]]].forEach(([a,b])=>o.barra('esmalte',az,.06,a,b,8));o.barra('metal','#ddd',.04,[.68,2,-.42],[.68,2,.42]).bola('liso','#1c1816',.2,-.52,1.78,0,1.5,.5,.8);};
+    biciF=bici;
     for(const s of[-1.3,1.3]){const f='#8c4a34';o.barra('metal',f,.13,[-4.6,.2,s],[4.6,.2,s]).barra('metal',f,.11,[-3.4,2.6,s],[3.4,2.6,s]).barra('metal',f,.11,[-4.6,.2,s],[-3.4,2.6,s]).barra('metal',f,.11,[4.6,.2,s],[3.4,2.6,s]);
       for(let i=0;i<4;i++){const a=-3.4+i*1.7;o.barra('metal',f,.07,[a,.2,s],[a,2.6,s]).barra('metal',f,.07,[a,2.6,s],[a+1.7,.2,s]).barra('metal',f,.07,[a+1.7,2.6,s],[a,.2,s]);}o.barra('metal',f,.07,[3.4,.2,s],[3.4,2.6,s]);}
     for(let i=0;i<5;i++)o.barra('metal','#8c4a34',.07,[-3.4+i*1.7,2.6,-1.3],[-3.4+i*1.7,2.6,1.3]);for(let i=0;i<20;i++)o.caja('mad','#7a5a40',.34,.12,2.5,-4.6+i*.485,.25,0);
@@ -191,6 +196,35 @@ export function lugares(esc,V){
     casa(o,-6.6,-6.4,4.6,3.2,2.5,'#cfa77c',.1,'teja');o.fin(esc);
     const fm=new THREE.MeshBasicMaterial({color:new THREE.Color(4,1.5,.35),transparent:true,opacity:.85,depthWrite:false,blending:THREE.AdditiveBlending}),fs=[];for(let i=0;i<5;i++){const f=pon(new THREE.Mesh(new THREE.ConeGeometry(.3,1.2,8),fm),x-.3+rr(-.3,.3),Y+.7,z+2.3+rr(-.3,.3));fs.push(f);}anim.push(t=>fs.forEach((f,i)=>{f.scale.set(.8+.2*Math.sin(t*9+i),.8+.35*Math.sin(t*11+i*2),1);f.rotation.y=t*2+i;}));LAMP.push(new THREE.Vector3(x-.3,1.8,z+2.6));
     dgo({sombrero:1,pose:'saluda'},x-2.3,z+2.6,.35,.9);const w=new Obra(x+6.6,z+2,Y);poste(w,['FIESTA DE LAS','LLANURAS'],0,0,3.3,1.4,1.5);w.fin(esc);
+  }
+  /* relieve modelado: malla de altura con color por vértice */
+  const relieve=(x,z,w,d,cz,hf,cf)=>{const nx=Math.round(w*3.2),nz=Math.round(d*3.2),g=new THREE.PlaneGeometry(w,d,nx,nz);g.rotateX(-Math.PI/2);const p=g.attributes.position,uv=g.attributes.uv,co=new Float32Array(p.count*3),c=new THREE.Color();for(let i=0;i<p.count;i++){const a=p.getX(i),b=p.getZ(i)+cz,h=hf(a,b);p.setXYZ(i,a,h,b);uv.setXY(i,a/6,b/6);cf(c,a,b,h);co[i*3]=c.r;co[i*3+1]=c.g;co[i*3+2]=c.b;}g.setAttribute('color',new THREE.BufferAttribute(co,3));g.computeVertexNormals();const m=pon(new THREE.Mesh(g,matSuelo),x,0,z);m.castShadow=m.receiveShadow=true;return m;};
+  /* Las Quebradas: valle, arroyo y rural bike */ {
+    const [x,z]=LUG.quebradas,vx=b=>1.4*Math.sin(b*.38)-.6;
+    const hf=(a,b)=>{const d=Math.abs(a-vx(b)),f=ss(7.5,-2.5,b),e=ss(19,13.5,Math.abs(a))*ss(-17,-13,b)*ss(9.5,7,b);const loma=ss(1.1,6.8,d)*(4.4+1.1*Math.sin(b*.55+a*.3)+.8*Math.sin(a*.5))*(.18+.82*f);return -.15+e*(.62+loma+.16*Math.sin(a*2.1+b)*Math.sin(b*1.7)*ss(1,3,d));};
+    const cur=new THREE.CatmullRomCurve3([[-15,3.4],[-10.5,.6],[-6,1.8],[-2.6,3.9],[.4,4.4],[3.4,3],[7,.4],[11,.8],[15.5,3]].map(q=>new THREE.Vector3(q[0],0,q[1]))),pt=cur.getSpacedPoints(160),dS=(a,b)=>{let m=99;for(const q of pt)m=Math.min(m,Math.hypot(q.x-a,q.z-b));return m;};
+    const k1=new THREE.Color('#94a24e'),k2=new THREE.Color('#b27a4a'),k3=new THREE.Color('#d9bd8c');
+    relieve(x,z,38,27,-3.6,hf,(c,a,b)=>{const pe=Math.hypot(hf(a+.3,b)-hf(a-.3,b),hf(a,b+.3)-hf(a,b-.3))/.6;c.copy(k1).lerp(k2,ss(.45,.95,pe)).multiplyScalar(.9+.16*Math.sin(hf(a,b)*7)*ss(.45,.9,pe));c.lerp(k3,ss(.95,.45,dS(a,b)));});
+    // arroyo
+    const v=[],ix=[];for(let i=0;i<=60;i++){const b=-15+i*.38,w=(.62+.12*Math.sin(i))*ss(60,50,i)+.02;for(const s of[-1,1]){const a=vx(b)+s*w;v.push(a,hf(vx(b),b)+.1,b);}if(i<60)ix.push(i*2,i*2+2,i*2+1,i*2+1,i*2+2,i*2+3);}const ga=new THREE.BufferGeometry();ga.setAttribute('position',new THREE.Float32BufferAttribute(v,3));ga.setIndex(ix);ga.computeVertexNormals();pon(new THREE.Mesh(ga,new THREE.MeshPhysicalMaterial({color:'#4b96ad',roughness:.12,side:THREE.DoubleSide})),x,0,z).receiveShadow=true;
+    const o=new Obra(x,z,0);for(let i=0;i<26;i++){const b=rr(-12,6),s=R()>.5?1:-1,a=vx(b)+s*rr(.9,1.5);if(dS(a,b)<1.1)continue;o.bola('roca','#a5937c',rr(.14,.4),a,hf(a,b)+.05,b,1.3,.7,1,8);}
+    for(let i=0;i<70;i++){const a=rr(-15,15),b=rr(-11,6.4);if(dS(a,b)<1||Math.abs(a-vx(b))<1)continue;V.mata(x+a,hf(a,b),z+b,rr(.6,1.15),rr(.35,.55),i%3?'#c4b765':'#a9b45a');}
+    [[-8.4,-6],[9,-6.6],[12,-3.4],[-12.4,-4]].forEach(([a,b],i)=>V.arbol(o,i%2?'arbusto':'arbol',x+a,hf(a,b),z+b,i%2?1:.7));o.fin(esc);
+    const cols=['#e0402f','#2c86d6','#f2bd1d'];for(let i=0;i<3;i++){const G=new THREE.Group(),bo=new Obra();biciF(bo);bo.fin(G);const r=crearDgo({casco:1,pose:'manubrio',color:cols[i]});r.scale.setScalar(.6);r.rotation.y=Math.PI/2;r.position.set(-.35,1.5,0);G.add(r);G.scale.setScalar(.92);esc.add(G);
+      anim.push(t=>{const k=(t*.05+i*.3+.12)%1,a=cur.getPointAt(k),n=cur.getPointAt(Math.min(1,k+.012)),y=hf(a.x,a.z),y2=hf(n.x,n.z),dx=n.x-a.x,dz=n.z-a.z,l=Math.hypot(dx,dz)||1;G.visible=k<.985;G.position.set(x+a.x,y+.03,z+a.z);G.rotation.set(0,Math.atan2(-dz,dx),Math.atan2(y2-y,l),'YXZ');r.position.y=1.5+Math.abs(Math.sin(t*7+i))*.05;});}
+    const w=new Obra(x-6.6,z+5.6,hf(-6.6,5.6)-.1);poste(w,['LAS QUEBRADAS','RURAL BIKE'],0,0,3.4,1.3,.9);w.fin(esc);
+  }
+  /* Reserva Natural Dunas de la Pampa Austral */ {
+    const [x,z]=LUG.dunas,G2=(a,b,ca,cb,sa,sb,h)=>h*Math.exp(-(((a-ca)/sa)**2)-((b-cb)/(b>cb?sb*.62:sb*1.25))**2);
+    const hf=(a,b)=>{const e=ss(21,15,Math.abs(a))*ss(-17,-12,b)*ss(10,7.6,b);let h=.55+G2(a,b,-9,-5,5.6,4.6,5.2)+G2(a,b,2,-8,7,4.4,6.4)+G2(a,b,11,-4.4,5.8,4.4,6)+G2(a,b,-15,1,4.4,3.6,2.2)+G2(a,b,6.4,4.6,3.6,2,1)-1.1*Math.exp(-(((a+.4)/4.6)**2)-(((b-1.3)/2.5)**2));h+=.035*Math.sin(b*7+Math.sin(a*.8)*2.4)*ss(.7,1.6,h);return -.2+e*(h+1.1);};
+    const s1=new THREE.Color('#f0d9a6'),s2=new THREE.Color('#d8b67c');relieve(x,z,42,27,-3.4,hf,(c,a,b,h)=>c.copy(s2).lerp(s1,ss(.2,4,h)).multiplyScalar(.98+.05*Math.sin(a*1.3+b*2)));
+    const la=pon(new THREE.Mesh(new THREE.CircleGeometry(4.4,48),new THREE.MeshPhysicalMaterial({color:'#4f9db4',roughness:.08})),x-.4,1.02,z+1.3);la.rotation.x=-Math.PI/2;la.scale.y=.56;la.receiveShadow=true;
+    for(let i=0;i<150;i++){const a=rr(-16,15),b=rr(-9,7);const h=hf(a,b);if(Math.hypot((a+.4)/4.6,(b-1.3)/2.6)<.95||h>5.2)continue;V.mata(x+a,h,z+b,rr(.7,1.5),rr(.3,.5),i%3?'#b9ad62':'#94a35a');}
+    const o=new Obra(x,z,0);
+    // flamencos en la laguna y ñandúes en el médano
+    for(const[a,b,r]of[[-2.2,1,.4],[-1.1,1.8,-.5],[.3,.9,2.6],[1.6,1.6,.2]])o.en(a,.95,b,r,.95,()=>{const c='#f08a98';for(const s of[-.1,.1])o.barra('liso','#e2707f',.028,[0,0,s],[0,1.15,s],5);o.bola('liso',c,.32,0,1.35,0,1.35,.8,.8,12).bola('liso','#d9606f',.22,-.3,1.34,0,1.4,.6,.8,10).barra('liso',c,.06,[.35,1.45,0],[.62,1.85,0],6).barra('liso',c,.055,[.62,1.85,0],[.42,2.25,0],6).bola('liso',c,.11,.48,2.32,0,1.2,1,1,8).barra('liso','#2a2220',.04,[.56,2.32,0],[.72,2.18,0],5);});
+    for(const[a,b,r,k]of[[-5.6,2.2,-.4,1],[-7.4,.6,.2,.85]])o.en(a,hf(a,b),b,r,k,()=>{const c='#8b7d6c';for(const s of[-.16,.16])o.barra('liso','#b5a58c',.05,[0,0,s],[-.08,.7,s],6).barra('liso','#b5a58c',.07,[-.08,.7,s],[0,1.2,s],6).barra('liso','#b5a58c',.035,[0,.03,s],[.22,.02,s],4);o.bola('tela',c,.55,-.08,1.5,0,1.35,.85,.85,14).bola('tela','#6f6355',.42,-.42,1.5,0,1.2,.75,.95,12).barra('liso','#a3937e',.085,[.5,1.7,0],[.72,2.75,0],8).bola('liso','#a3937e',.14,.78,2.84,0,1.4,1,1,10).barra('liso','#4a3d30',.035,[.9,2.84,0],[1.12,2.78,0],5).bola('liso','#111',.03,.84,2.89,.12,1,1,1,6);});
+    o.fin(esc);const w=new Obra(x+1.2,z+5.6,hf(1.2,5.6)-.1);poste(w,['RESERVA NATURAL','DUNAS DE LA','PAMPA AUSTRAL'],0,0,2.7,1.3,.45);w.fin(esc);dgo({anteojos:1},x-3.2,z+5,.2,.75,hf(-3.2,5));
   }
   /* ===== La Flor del Perdido ===== */
   const mesa=(o,a,b,w=2.2,d=1.1,c='#fff6e6')=>o.en(a,0,b,0,1,()=>{o.caja('mad','#8a5f3c',w,.1,d,0,.92,0).caja('tela',c,w*.98,.04,d*1.02,0,1.01,0);for(const X of[-1,1])for(const Z of[-1,1])o.caja('mad','#6f4a2e',.1,.92,.1,X*(w/2-.15),0,Z*(d/2-.12));});
