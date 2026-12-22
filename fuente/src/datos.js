@@ -16,7 +16,12 @@ export const PREMIOS = {
   66: {mes:"Noviembre", titulo:"Pesca en lagunas", texto:"La pesca es otra opción en el distrito. Varias lagunas ofrecen la práctica de este deporte. Pero como la pesca es buena tenés el premio de avanzar 2 casilleros.", ref:"pesca", fx:{ir:68}},
   69: {mes:"Diciembre", titulo:"Aniversario del distrito", texto:"Se termina el año y el juego. El distrito cumple su aniversario; hay festejos en la Plaza Central y te quedás a mirar todo desde la mañana hasta última hora. Retrocedés 5 casilleros.", ref:"fiestas", fx:{ir:64}},
 };
+/* Lugares para visitar que no tienen casillero propio en el tablero */
+export const PASEOS = {
+  esc: {titulo:"Cascada La Escondida", ref:"escondida", texto:"Un salto de agua escalonado de unos 4 metros de altura sobre el río Quequén Salado, cerca de la localidad de Irene. Es de acceso libre y no tiene servicios en el lugar."},
+};
 export const REFS = {
+  escondida:["Cascada La Escondida","Está cerca de la localidad de Irene, en el partido de Coronel Dorrego. Tiene forma escalonada y una altura de aproximadamente 4 metros. Se llega tomando un desvío desde la Ruta Nacional 3 y siguiendo por caminos rurales; en los sectores con cruce de arroyo conviene ir en camioneta o en un vehículo alto. No tiene servicios en el lugar."],
   marisol:["Marisol","Villa turística ubicada en el sudeste del partido de Coronel Dorrego. A Marisol se llega por la Ruta Nacional N° 3, a la altura del km. 531, se recorre el acceso pavimentado a la ciudad de Oriente (20 Km.) y luego 22 Km. de camino afirmado y entoscado debidamente. Lugar ideal para la pesca y la práctica de deportes náuticos."],
   quequen:["Río Quequén Salado","Nace de vertientes naturales, a 170 metros sobre el nivel del mar. Pertenece a los ríos de Ventania y su recorrido alcanza unos 135 kms. para llegar hasta el Mar Argentino. Divide los partidos de Coronel Pringles, Tres Arroyos y Coronel Dorrego en sus distintos cursos superior e inferior. Se pueden visitar: Puente Nuevo, Puente Viejo, el Molino de la Rosa, Cascada Cifuentes (la más alta del territorio bonaerense, 8 mts de altura), Cascada Mulpunleufú, Cueva del Tigre, desembocadura en el Mar."],
   vivero:["Vivero Parque Municipal","Lugar de esparcimiento ubicado en la ciudad cabecera. Predio de tupida arboleda junto a turistas que pasan por la ciudad."],

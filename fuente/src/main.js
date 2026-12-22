@@ -1,7 +1,7 @@
 import {THREE,CAS,LLEGADA,LUG,clamp,lerp,lienzo,tex,dCam} from './base.js';
 import {crearMundo,actores} from './mundo.js';
 import {crearDgo,animarDgo} from './dgo.js';
-import {PREMIOS,REFS} from './datos.js';
+import {PREMIOS,PASEOS,REFS} from './datos.js';
 import {EffectComposer,RenderPass,UnrealBloomPass,ShaderPass,OutputPass,RoundedBoxGeometry} from './tres.js';
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])), espera=ms=>new Promise(r=>setTimeout(r,ms));
 const quieto=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -16,7 +16,7 @@ const SFX={dado(){for(let i=0;i<9;i++)tono(180+Math.random()*260,.05,"square",.0
 let ren,scene,cam,comp,bloom,mundo,hud,hcam,dado,anillo,PR=1;
 const vista={yaw:.5,pitch:.1,d:14,t:new THREE.Vector3(-45,3.4,33),ox:0,oy:0}, meta={yaw:.5,pitch:.1,d:14,t:new THREE.Vector3(-45,3.4,33),ox:0,oy:0};
 let modo="portada",tiempo=0,horaMeta=.5,fiesta=false,giroU=0,altU=0,zoomU=1;
-const VL={0:{y:4,d:26},3:{y:1.7,d:14,yaw:.35,p:.24},5:{y:2.6,dx:1.8,d:14,yaw:.35,p:.2},7:{y:2.6,d:13,p:.12,dz:-3},9:{y:2.2,d:13.5,yaw:-.25,p:.18},12:{y:1.6,d:13,yaw:-.3,p:.22},16:{y:5.4,d:20,yaw:-.35,p:.08},18:{y:2.6,d:14,p:.14},21:{y:3.6,dx:1.6,d:14,yaw:.2,p:.08},22:{y:2.4,d:14,yaw:.3,p:.16},34:{y:2.8,d:15,yaw:.35,p:.14},40:{y:2.8,d:14,yaw:.25,p:.12},51:{y:2.4,dx:.6,d:17,yaw:.3,p:.14},58:{y:3,d:16,yaw:-.2,p:.12},62:{y:2.1,d:13.5,yaw:.25,p:.14},66:{y:1.1,d:9.6,yaw:-.1,p:.5,dx:.4},69:{y:3.4,d:16,yaw:-.45,p:.16}};
+const VL={esc:{y:1.7,d:12.5,yaw:-.12,p:.24},0:{y:4,d:26},3:{y:1.7,d:14,yaw:.35,p:.24},5:{y:2.6,dx:1.8,d:14,yaw:.35,p:.2},7:{y:2.6,d:13,p:.12,dz:-3},9:{y:2.2,d:13.5,yaw:-.25,p:.18},12:{y:1.6,d:13,yaw:-.3,p:.22},16:{y:5.4,d:20,yaw:-.35,p:.08},18:{y:2.6,d:14,p:.14},21:{y:3.6,dx:1.6,d:14,yaw:.2,p:.08},22:{y:2.4,d:14,yaw:.3,p:.16},34:{y:2.8,d:15,yaw:.35,p:.14},40:{y:2.8,d:14,yaw:.25,p:.12},51:{y:2.4,dx:.6,d:17,yaw:.3,p:.14},58:{y:3,d:16,yaw:-.2,p:.12},62:{y:2.1,d:13.5,yaw:.25,p:.14},66:{y:1.1,d:9.6,yaw:-.1,p:.5,dx:.4},69:{y:3.4,d:16,yaw:-.45,p:.16}};
 function tam(){const w=innerWidth,h=innerHeight;ren.setPixelRatio(PR);ren.setSize(w,h);comp.setPixelRatio(PR);comp.setSize(w,h);cam.aspect=hcam.aspect=w/h;cam.fov=w<h?56:40;cam.updateProjectionMatrix();hcam.updateProjectionMatrix();}
 function iniciarMotor(){
   ren=new THREE.WebGLRenderer({canvas:$("#lienzo"),antialias:true,alpha:true,powerPreference:"high-performance"});
@@ -55,13 +55,13 @@ function controles(){
   const f=e=>{if(P.size===1&&mov<8&&e.type==="pointerup")tocar(e);P.delete(e.pointerId);pin=0;};c.addEventListener("pointerup",f);c.addEventListener("pointercancel",f);
   c.addEventListener("wheel",e=>{e.preventDefault();if(modo!=="portada")zoomU=clamp(zoomU*Math.exp(e.deltaY*.001),.5,2.3);},{passive:false});
 }
-function tocar(e){if(modo==="portada"||ocupado||document.querySelector("dialog[open]"))return;const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);const p=new THREE.Vector3();if(!r.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-1.8),p))return;let b=null,m=7;for(const n in PREMIOS){const q=LUG[n],d=Math.min(Math.hypot(p.x-q[0],p.z-q[1]),Math.hypot(p.x-CAS[n].x,p.z-CAS[n].z)*2.4);if(d<m){m=d;b=+n;}}if(b){SFX.click();mostrarCarta(b,true);}}
+function tocar(e){if(modo==="portada"||ocupado||document.querySelector("dialog[open]"))return;const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);const p=new THREE.Vector3();if(!r.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-1.8),p))return;let b=null,m=7;for(const n in PREMIOS){const q=LUG[n],d=Math.min(Math.hypot(p.x-q[0],p.z-q[1]),Math.hypot(p.x-CAS[n].x,p.z-CAS[n].z)*2.4);if(d<m){m=d;b=+n;}}for(const n in PASEOS){const q=LUG[n],d=Math.hypot(p.x-q[0],p.z-q[1]);if(d<m){m=d;b=n;}}if(b){SFX.click();mostrarCarta(b,true);}}
 function camara(dt){
   const an=innerWidth>820;
   if(modo==="portada"){meta.t.set(an?-52:-52,an?4.4:5.4,33);meta.yaw=.12+(quieto?0:Math.sin(tiempo*.12)*.16);meta.pitch=.075;meta.d=an?23:36;meta.ox=an?.135:0;meta.oy=an?0:.24;}
   else if(modo==="lugar"){const n=lugar,v=VL[n],q=LUG[n];meta.t.set(q[0]+(v.dx||0),v.y,q[1]+(v.dz||0));meta.yaw=(v.yaw||0)+giroU+(quieto?0:Math.sin(tiempo*.25)*.07);meta.pitch=clamp((v.p||.15)+altU,.03,1.2);meta.d=v.d*zoomU*(an?1.14:1.35);meta.ox=an?.2:0;meta.oy=an?0:.25;}
   else if(modo==="mapa"){meta.t.set(0,0,-6);meta.yaw=giroU;meta.pitch=clamp(.82+altU,.2,1.45);meta.d=92*zoomU*(an?1:1.5);meta.ox=meta.oy=0;}
-  else{const j=jugadores[turno];if(j)meta.t.set(j.g.position.x,2+.35*(j.g.position.y-1),j.g.position.z-1.5);meta.yaw=giroU;let tp=0;if(j)for(const n of[3,5,7,9,12,16,21,22,40,51]){const q=LUG[n],dz=q[1]-j.g.position.z;if(Math.abs(q[0]-j.g.position.x)<8.5&&dz>3&&dz<16)tp=.32;}meta.pitch=clamp(.56+tp+altU,.06,1.4);meta.d=23*zoomU*(an?1:1.2);meta.ox=0;meta.oy=an?.04:.06;}
+  else{const j=jugadores[turno];if(j)meta.t.set(j.g.position.x,2+.35*(j.g.position.y-1),j.g.position.z-1.5);meta.yaw=giroU;let tp=0;if(j)for(const n of['esc',3,5,7,9,12,16,21,22,40,51]){const q=LUG[n],dz=q[1]-j.g.position.z;if(Math.abs(q[0]-j.g.position.x)<8.5&&dz>3&&dz<16)tp=.32;}meta.pitch=clamp(.56+tp+altU,.06,1.4);meta.d=23*zoomU*(an?1:1.2);meta.ox=0;meta.oy=an?.04:.06;}
   const f=1-Math.exp(-dt*(quieto?30:modo==="juega"?3.4:2.6));vista.t.lerp(meta.t,f);for(const k of["yaw","pitch","d","ox","oy"])vista[k]+=(meta[k]-vista[k])*f;
   const c=Math.cos(vista.pitch);cam.position.set(vista.t.x+Math.sin(vista.yaw)*c*vista.d,vista.t.y+Math.sin(vista.pitch)*vista.d,vista.t.z+Math.cos(vista.yaw)*c*vista.d);cam.position.y=Math.max(cam.position.y,1.1);cam.lookAt(vista.t);cam.setViewOffset(innerWidth,innerHeight,vista.ox*innerWidth,vista.oy*innerHeight,innerWidth,innerHeight);
   scene.fog.near=modo==="mapa"?90:42;scene.fog.far=modo==="mapa"?260:175;
@@ -135,8 +135,8 @@ function chip(j){const c=$("#chips").children[jugadores.indexOf(j)];if(c)c.query
 function tipoPremio(n,fx){if(fx.tren)return["desafio","¡Desafío!"];if(fx.ir!=null)return fx.ir>n?["premio","¡Premio!"]:["castigo","¡Castigo!"];return["castigo","¡Castigo!"];}
 function resumen(n,fx){if(fx.tren)return"Tirá otra vez: más de 3 avanzás al 48, si no volvés al 12.";if(fx.ir!=null)return fx.ir>n?`Avanzás al casillero ${fx.ir}.`:`Volvés al casillero ${fx.ir}.`;let t=fx.pierde?`Perdés ${fx.pierde} turno${fx.pierde>1?"s":""}.`:"";if(fx.necesita)t+=` Para seguir necesitás ${fx.necesita.tipo==="igual"?"un "+fx.necesita.v:"más de "+fx.necesita.v}.`;return t.trim();}
 function mostrarCarta(n,soloVer=false){
-  const p=PREMIOS[n],[tipo,sello]=tipoPremio(n,p.fx),ref=REFS[p.ref],antes=modo==="lugar"?"juega":modo;lugar=n;modo="lugar";giroU=altU=0;zoomU=1;document.body.classList.add("cine");$("#carta").dataset.tipo=tipo;
-  $("#carta").innerHTML=`<div class="sello">${soloVer?"De paseo":sello}</div><div class="mes">${p.mes?p.mes+" · ":""}Casillero ${n}</div><h2>${p.titulo}</h2><p class="res">${resumen(n,p.fx)}</p><p>${p.texto}</p>${ref?`<details><summary>Conocé más: ${ref[0]}</summary><p>${ref[1]}</p></details>`:""}<button class="btn" id="btn-carta">${soloVer?"Volver al camino":"¡Dale!"}</button>`;
+  const paseo=PASEOS[n],p=paseo||PREMIOS[n],[tipo,sello]=paseo?["premio",""]:tipoPremio(n,p.fx),ref=REFS[p.ref],antes=modo==="lugar"?"juega":modo;lugar=n;modo="lugar";giroU=altU=0;zoomU=1;document.body.classList.add("cine");$("#carta").dataset.tipo=tipo;
+  $("#carta").innerHTML=`<div class="sello">${soloVer?"De paseo":sello}</div><div class="mes">${paseo?"Lugar para visitar":(p.mes?p.mes+" · ":"")+"Casillero "+n}</div><h2>${p.titulo}</h2>${paseo?"":`<p class="res">${resumen(n,p.fx)}</p>`}<p>${p.texto}</p>${ref?`<details><summary>Conocé más: ${ref[0]}</summary><p>${ref[1]}</p></details>`:""}<button class="btn" id="btn-carta">${soloVer?"Volver al camino":"¡Dale!"}</button>`;
   const d=$("#dlg-carta");d.showModal();setTimeout(()=>$("#btn-carta").focus({preventScroll:true}),50);
   return new Promise(res=>{$("#btn-carta").onclick=()=>{SFX.click();d.close();};d.addEventListener("close",()=>{document.body.classList.remove("cine");if(modo!=="portada")modo=antes;giroU=altU=0;zoomU=1;res();},{once:true});});
 }
@@ -166,8 +166,8 @@ function botones(){
   $("#btn-seguir").onclick=()=>$("#dlg-gana").close();$("#btn-nueva").onclick=()=>{salir();$("#dlg-gana").close();};$("#btn-salir").onclick=salir;$("#btn-mapa").onclick=()=>{SFX.click();verMapa(modo!=="mapa");};
   $("#btn-sonido").onclick=()=>{sonido=!sonido;try{localStorage.setItem("dgo-sonido",sonido?"si":"no")}catch(e){}pintarSonido();SFX.click();};pintarSonido();
   $("#tabla").innerHTML=Object.entries(PREMIOS).map(([n,p])=>`<p><b>${p.mes?p.mes.toUpperCase()+": ":""}Casillero ${n}.</b> ${p.texto}</p>`).join("");
-  $("#refs").innerHTML=Object.entries(REFS).map(([k,[t,x]])=>`<h3>${t}</h3><p>${x}</p><p class="ir">${Object.keys(PREMIOS).filter(n=>PREMIOS[n].ref===k).map(n=>`<button class="btn b" data-ir="${n}">Ver ${PREMIOS[n].titulo} en 3D</button>`).join("")}</p>`).join("");
-  $("#refs").addEventListener("click",e=>{const n=e.target.dataset.ir;if(!n||ocupado)return;$("#dlg-refs").close();mostrarCarta(+n,true);});
+  $("#refs").innerHTML=Object.entries(REFS).map(([k,[t,x]])=>`<h3>${t}</h3><p>${x}</p><p class="ir">${Object.entries({...PREMIOS,...PASEOS}).filter(([,p])=>p.ref===k).map(([n,p])=>`<button class="btn b" data-ir="${n}">Ver ${p.titulo} en 3D</button>`).join("")}</p>`).join("");
+  $("#refs").addEventListener("click",e=>{const n=e.target.dataset.ir;if(!n||ocupado)return;$("#dlg-refs").close();mostrarCarta(PASEOS[n]?n:+n,true);});
   $("#dado-zona").addEventListener("click",jugar);document.addEventListener("keydown",e=>{if((e.code==="Space"||e.code==="Enter")&&modo!=="portada"&&!document.querySelector("dialog[open]")&&!["BUTTON","INPUT","SUMMARY"].includes(document.activeElement.tagName)){e.preventDefault();jugar();}});
 }
 (async()=>{

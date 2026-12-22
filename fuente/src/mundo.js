@@ -49,7 +49,7 @@ export function crearMundo(esc,ren){
   {const k=CAS.reduce((b,c,i)=>dRio(c.x,c.z)<dRio(CAS[b].x,CAS[b].z)&&i<12?i:b,1),c=CAS[k];O.en(-16,0,28,c.a,1,()=>{O.caja('pie','#b9ad9a',9,.55,7.4,0,-.06,0);for(const s of[-1,1]){O.caja('pie','#c9bda8',9.4,.75,.5,0,.45,s*3.8);for(const a of[-4.5,4.5])O.caja('pie','#d8ccb6',.8,1.3,.8,a,.3,s*3.8);O.g(new THREE.TorusGeometry(1.8,.4,8,20,Math.PI),'pie','#a3957f',0,-1.5,s*3.72);}O.caja('pie','#9a8d7a',1.6,2.2,7,-3.7,-1.9,0).caja('pie','#9a8d7a',1.6,2.2,7,3.7,-1.9,0);});}
   const {arb}=lugares(esc,V);
   /* paisaje: trigo, árboles, vacas, alambrados */
-  const campos=[[-20,-1,9,4],[0,-1,7,3.6],[38,-1,4,3],[4,-20,8,3.6],[-36,-20,4.5,3.5],[-34,17,3.4,3],[42,33,8,3]];
+  const campos=[[-20,-1,9,4],[0,-1,7,3.6],[38,-1,4,3],[-36,-20,4.5,3.5],[-34,17,3.4,3],[42,33,8,3]];
   const enCampo=(x,z)=>campos.some(([a,b,w,h])=>Math.abs(x-a)<w&&Math.abs(z-b)<h);
   for(const[a,b,w,h]of campos)for(let x=a-w;x<a+w;x+=.62)for(let z=b-h;z<b+h;z+=.62)if(dCam(x,z)>3.9)V.mata(x+rr(-.2,.2),alto(x,z),z+rr(-.2,.2),rr(1,1.35),.5,'#e6bd55');
   const libre=(x,z,r)=>{if(dCam(x,z)<3.8+r||z>costa(x)-7||dRio(x,z)<1.3+r||dLag(x,z)<1.5+r||enCampo(x,z))return false;for(const k in LUG){const[a,b]=LUG[k];if(Math.hypot(x-a,z-b)<(k==0?26:k==34?12:10))return false;if(Math.abs(x-a)<9.5&&z>b&&z<b+20)return false;}return true;};

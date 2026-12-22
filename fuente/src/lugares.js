@@ -67,16 +67,30 @@ export function lugares(esc,V){
     o.fin(esc); dgo({pose:'saluda'},x+4.6,z-2.2,-.2,.85,alto(x+4.6,z-2.2));
     [['pino',-5,-6.2],['eucalipto',7.6,-2.4],['pino',10.4,-1.2],['pino',6,-5.4],['eucalipto',11.4,-3.4],['arbusto',-7.6,.2]].forEach(([t,a,b])=>arb(t,x+a,z+b,.92));
   }
+  let cAgua;
   /* 9 · Cascada */ {
     const [x,z]=LUG[9],o=new Obra(x,z,0);
     const roca=(a,y,b,s,c='#9a8c7a')=>{const g=new THREE.IcosahedronGeometry(1,2),p=g.attributes.position;const k=R()*50;for(let i=0;i<p.count;i++){const v=new THREE.Vector3().fromBufferAttribute(p,i),n=1+.32*Math.sin(v.x*3+k)*Math.cos(v.y*4+k)*Math.sin(v.z*3.4)+.12*Math.sin(v.y*9+k);p.setXYZ(i,v.x*n,Math.round(v.y*n*4)/4*.5+v.y*n*.5,v.z*n);}g.computeVertexNormals();o.g(g,'roca',c,a,y,b,0,R()*6,0,s,s*rr(.75,1),s);};
     for(let i=0;i<9;i++)roca(-6+i*1.5,rr(.6,1.4),-2.4+rr(-.3,.3),rr(1.6,2.2),i%2?'#a39482':'#8e8272'); for(let i=0;i<7;i++)roca(-4.6+i*1.5,rr(3,3.4),-3,rr(1.3,1.8),'#ab9c88'); [[-4.6,1.2],[4.4,.8],[3.6,2.4],[-3.4,3],[5.6,-.6],[-6.2,-.4]].forEach(([a,b])=>roca(a,-.1,b,rr(.5,.95))); o.fin(esc);
     const cAg=lienzo(256,512,(g,W,H)=>{g.fillStyle='#9fd0de';g.fillRect(0,0,W,H);for(let i=0;i<420;i++){const X=R()*W,l=rr(40,200),Yy=R()*H;for(const d of[0,-H]){const q=g.createLinearGradient(0,Yy+d,0,Yy+d+l);q.addColorStop(0,'#fff0');q.addColorStop(.5,R()>.35?'#ffffffcc':'#5b9fb8aa');q.addColorStop(1,'#fff0');g.fillStyle=q;g.fillRect(X,Yy+d,rr(1.5,6),l);}}});
-    const t1=tex(cAg),mA=new THREE.MeshStandardMaterial({map:t1,transparent:true,opacity:.92,roughness:.2,emissive:'#7fb6c8',emissiveIntensity:.18,side:THREE.DoubleSide});t1.repeat.set(1.4,.8);
+    cAgua=cAg;const t1=tex(cAg),mA=new THREE.MeshStandardMaterial({map:t1,transparent:true,opacity:.92,roughness:.2,emissive:'#7fb6c8',emissiveIntensity:.18,side:THREE.DoubleSide});t1.repeat.set(1.4,.8);
     const pl=new THREE.PlaneGeometry(4.6,5.4,16,16),p=pl.attributes.position;for(let i=0;i<p.count;i++){const X=p.getX(i),Yy=p.getY(i)/5.4+.5;p.setXYZ(i,X*(1+.18*(1-Yy)),p.getY(i),Math.cos(X*1.3)*.25+(1-Yy)*.9+(Yy>.93?-(Yy-.93)*18:0));}pl.computeVertexNormals();const ca=pon(new THREE.Mesh(pl,mA),x,2,z-.1);ca.receiveShadow=true;anim.push(t=>{t1.offset.y=t*.75;});
     const nb=lienzo(64,64,g=>{const q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'#ffffffaa');q.addColorStop(1,'#fff0');g.fillStyle=q;g.fillRect(0,0,64,64);}),mn=new THREE.SpriteMaterial({map:tex(nb,false),transparent:true,opacity:.35,depthWrite:false});
     for(let i=0;i<9;i++){const s=new THREE.Sprite(mn),a=rr(-2.4,2.4),f=R()*3;esc.add(s);anim.push(t=>{const k=(t*.35+f)%1;s.position.set(x+a,-.4+k*1.8,z+.6+k*.7);s.scale.setScalar((.8+k*2)*Math.sin(k*3.14));});}
     dgo({anteojos:1},x-5.2,z+4.6,.35,.85,alto(x-5.2,z+4.6));[['arbusto',-7,1],['arbusto',6.6,-2.4],['arbol',-8.6,-1.6]].forEach(([t,a,b])=>arb(t,x+a,z+b,.8));
+  }
+  /* Paseo · Cascada La Escondida, escalonada, cerca de Irene */ {
+    const [x,z]=LUG.esc,o=new Obra(x,z,0);
+    const laja=(w,h,d,a,y,b,c)=>{const g=new THREE.BoxGeometry(w,h,d,16,3,6),p=g.attributes.position,k=R()*40;for(let i=0;i<p.count;i++){const X=p.getX(i),Y1=p.getY(i),Z=p.getZ(i),n=Math.sin(X*1.7+k)*.16+Math.sin(X*4.1+Y1*3+k)*.09;p.setXYZ(i,X+Math.sin(Z*2+Y1*4+k)*.14,Y1+Math.sin(X*2.3+Z*1.9+k)*.05,Z+n*(Z>0?1:.4));}g.computeVertexNormals();o.g(g,'roca',c,a,y+h/2,b);};
+    [[10.4,1.5,3.4,0,2.1,-3.6,'#a89a86'],[9.4,1.5,3.6,.2,1,-2.5,'#97897a'],[8.6,1.7,3.6,-.1,-.4,-1.3,'#a39482'],[7.4,1.2,3,.2,-1.3,-.1,'#8b7f70']].forEach(v=>laja(...v));
+    for(const s of[-1,1])for(let i=0;i<4;i++)o.bola('roca','#9a8d7b',rr(.7,1.2),s*rr(4.4,5.6),rr(0,.6),-3.6+i*1.5,1.2,.8,1,10);
+    for(let i=0;i<9;i++)o.bola('roca','#8d8172',rr(.25,.5),rr(-3.6,4),-.45,rr(1.6,3),1.3,.6,1,9);
+    o.fin(esc);
+    // manto de agua que baja por los escalones
+    const E=[[3.64,-5],[3.66,-1.95],[2.56,-1.62],[2.55,-.78],[1.36,-.42],[1.34,.42],[-.02,.8],[-.04,1.35],[-.62,1.62]],v=[],uv=[],ix=[],N=14;let l=0;E.forEach(([y,b],j)=>{if(j)l+=Math.hypot(y-E[j-1][0],b-E[j-1][1]);for(let i=0;i<=N;i++){const u=i/N*2-1,w=2.7+.14*j;v.push(u*w,y+.03*Math.sin(u*9+j),b+.14*Math.sin(u*5+j*1.3)+(j%2===0&&j?.1:0));uv.push((u+1)*.75,-l*.2);if(j&&i<N){const q=j*(N+1)+i,p=q-N-1;ix.push(p,q,p+1,p+1,q,q+1);}}});
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();const t2=tex(cAgua),m=pon(new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:t2,transparent:true,opacity:.93,roughness:.2,emissive:'#7fb6c8',emissiveIntensity:.18,side:THREE.DoubleSide})),x,0,z);m.receiveShadow=true;anim.push(t=>{t2.offset.y=t*.5;});
+    const w=new Obra(x-6.2,z+3.2,Y);poste(w,['CASCADA','LA ESCONDIDA'],0,0,3.2,1.3,1);w.fin(esc);dgo({anteojos:1,pose:'saluda'},x-3.6,z+3.4,.3,.8,alto(x-3.6,z+3.4));
+    [['arbol',-7.4,-2.6,.7],['arbusto',6.8,-1.4,.9],['arbusto',-6.4,-.4,.8]].forEach(([t,a,b,s])=>arb(t,x+a,z+b,s));for(let i=0;i<26;i++)V.mata(x+rr(3,6.6),.1,z+rr(4.2,5),rr(.8,1.4),.4,'#a9a45a');
   }
   /* 12 · Puente de Fierro y bici */ {
     const [x,z]=LUG[12],o=new Obra(x,z,Y);

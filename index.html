@@ -4141,7 +4141,7 @@ for (let n = 0; n <= LLEGADA; n++) {
   CAS.push({ x: p.x, z: p.z, a: Math.atan2(-t.z, t.x), y: 0.6 });
 }
 var FINO = curva.getSpacedPoints(420);
-var LUG = { 0: [-58, 18], 3: [-28, 42], 5: [-24, 17.5], 7: [-5, 37.5], 9: [5, 16.5], 12: [19.5, 18.5], 16: [55, 25], 18: [56, -4], 21: [31.5, 17.5], 22: [17, -1], 34: [-54, -9], 40: [-21, -20], 51: [27, -20], 58: [21, -41], 62: [0, -41], 66: [-21, -41], 69: [-42, -42] };
+var LUG = { esc: [4, -18.2], 0: [-58, 18], 3: [-28, 42], 5: [-24, 17.5], 7: [-5, 37.5], 9: [5, 16.5], 12: [19.5, 18.5], 16: [55, 25], 18: [56, -4], 21: [31.5, 17.5], 22: [17, -1], 34: [-54, -9], 40: [-21, -20], 51: [27, -20], 58: [21, -41], 62: [0, -41], 66: [-21, -41], 69: [-42, -42] };
 var dCam = (x, z) => {
   let m = 1e9;
   for (const p of FINO) {
@@ -4159,8 +4159,9 @@ var seg = (x, z, L) => {
   return m;
 };
 var RIO = [[5, 18.5], [0, 20], [-6, 18], [-12, 18.5], [-16, 22], [-16, 30], [-14, 36], [-17, 46]];
+var RESC = [[4, -17.8], [4.6, -15.9], [9, -15.6], [13.5, -17.6], [16, -21]];
 var ARR = [[19.5, 12.8], [19, 18], [20, 22.8]];
-var dRio = (x, z) => Math.min(seg(x, z, RIO) - 1.7, seg(x, z, ARR) - 1.3);
+var dRio = (x, z) => Math.min(seg(x, z, RIO) - 1.7, seg(x, z, ARR) - 1.3, seg(x, z, RESC) - 1.5);
 var dLag = (x, z) => Math.hypot((x + 21) / 1.35, z + 41.5) - 4.6;
 var costa = (x) => 39 + 2.2 * Math.sin(x * 0.09) + 1.2 * Math.sin(x * 0.23 + 1);
 var AGUA = -0.55;
@@ -4997,6 +4998,7 @@ function lugares(esc2, V) {
     dgo({ pose: "saluda" }, x + 4.6, z - 2.2, -0.2, 0.85, alto(x + 4.6, z - 2.2));
     [["pino", -5, -6.2], ["eucalipto", 7.6, -2.4], ["pino", 10.4, -1.2], ["pino", 6, -5.4], ["eucalipto", 11.4, -3.4], ["arbusto", -7.6, 0.2]].forEach(([t, a, b]) => arb(t, x + a, z + b, 0.92));
   }
+  let cAgua;
   {
     const [x, z] = LUG[9], o = new Obra(x, z, 0);
     const roca = (a, y, b, s, c = "#9a8c7a") => {
@@ -5028,6 +5030,7 @@ function lugares(esc2, V) {
         }
       }
     });
+    cAgua = cAg;
     const t1 = tex(cAg), mA = new THREE.MeshStandardMaterial({ map: t1, transparent: true, opacity: 0.92, roughness: 0.2, emissive: "#7fb6c8", emissiveIntensity: 0.18, side: THREE.DoubleSide });
     t1.repeat.set(1.4, 0.8);
     const pl = new THREE.PlaneGeometry(4.6, 5.4, 16, 16), p = pl.attributes.position;
@@ -5059,6 +5062,52 @@ function lugares(esc2, V) {
     }
     dgo({ anteojos: 1 }, x - 5.2, z + 4.6, 0.35, 0.85, alto(x - 5.2, z + 4.6));
     [["arbusto", -7, 1], ["arbusto", 6.6, -2.4], ["arbol", -8.6, -1.6]].forEach(([t, a, b]) => arb(t, x + a, z + b, 0.8));
+  }
+  {
+    const [x, z] = LUG.esc, o = new Obra(x, z, 0);
+    const laja = (w2, h, d, a, y, b, c) => {
+      const g2 = new THREE.BoxGeometry(w2, h, d, 16, 3, 6), p = g2.attributes.position, k = R() * 40;
+      for (let i = 0; i < p.count; i++) {
+        const X = p.getX(i), Y1 = p.getY(i), Z = p.getZ(i), n = Math.sin(X * 1.7 + k) * 0.16 + Math.sin(X * 4.1 + Y1 * 3 + k) * 0.09;
+        p.setXYZ(i, X + Math.sin(Z * 2 + Y1 * 4 + k) * 0.14, Y1 + Math.sin(X * 2.3 + Z * 1.9 + k) * 0.05, Z + n * (Z > 0 ? 1 : 0.4));
+      }
+      g2.computeVertexNormals();
+      o.g(g2, "roca", c, a, y + h / 2, b);
+    };
+    [[10.4, 1.5, 3.4, 0, 2.1, -3.6, "#a89a86"], [9.4, 1.5, 3.6, 0.2, 1, -2.5, "#97897a"], [8.6, 1.7, 3.6, -0.1, -0.4, -1.3, "#a39482"], [7.4, 1.2, 3, 0.2, -1.3, -0.1, "#8b7f70"]].forEach((v2) => laja(...v2));
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) o.bola("roca", "#9a8d7b", rr(0.7, 1.2), s * rr(4.4, 5.6), rr(0, 0.6), -3.6 + i * 1.5, 1.2, 0.8, 1, 10);
+    for (let i = 0; i < 9; i++) o.bola("roca", "#8d8172", rr(0.25, 0.5), rr(-3.6, 4), -0.45, rr(1.6, 3), 1.3, 0.6, 1, 9);
+    o.fin(esc2);
+    const E = [[3.64, -5], [3.66, -1.95], [2.56, -1.62], [2.55, -0.78], [1.36, -0.42], [1.34, 0.42], [-0.02, 0.8], [-0.04, 1.35], [-0.62, 1.62]], v = [], uv = [], ix = [], N = 14;
+    let l = 0;
+    E.forEach(([y, b], j) => {
+      if (j) l += Math.hypot(y - E[j - 1][0], b - E[j - 1][1]);
+      for (let i = 0; i <= N; i++) {
+        const u = i / N * 2 - 1, w2 = 2.7 + 0.14 * j;
+        v.push(u * w2, y + 0.03 * Math.sin(u * 9 + j), b + 0.14 * Math.sin(u * 5 + j * 1.3) + (j % 2 === 0 && j ? 0.1 : 0));
+        uv.push((u + 1) * 0.75, -l * 0.2);
+        if (j && i < N) {
+          const q = j * (N + 1) + i, p = q - N - 1;
+          ix.push(p, q, p + 1, p + 1, q, q + 1);
+        }
+      }
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(ix);
+    g.computeVertexNormals();
+    const t2 = tex(cAgua), m = pon(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t2, transparent: true, opacity: 0.93, roughness: 0.2, emissive: "#7fb6c8", emissiveIntensity: 0.18, side: THREE.DoubleSide })), x, 0, z);
+    m.receiveShadow = true;
+    anim.push((t) => {
+      t2.offset.y = t * 0.5;
+    });
+    const w = new Obra(x - 6.2, z + 3.2, Y);
+    poste(w, ["CASCADA", "LA ESCONDIDA"], 0, 0, 3.2, 1.3, 1);
+    w.fin(esc2);
+    dgo({ anteojos: 1, pose: "saluda" }, x - 3.6, z + 3.4, 0.3, 0.8, alto(x - 3.6, z + 3.4));
+    [["arbol", -7.4, -2.6, 0.7], ["arbusto", 6.8, -1.4, 0.9], ["arbusto", -6.4, -0.4, 0.8]].forEach(([t, a, b, s]) => arb(t, x + a, z + b, s));
+    for (let i = 0; i < 26; i++) V.mata(x + rr(3, 6.6), 0.1, z + rr(4.2, 5), rr(0.8, 1.4), 0.4, "#a9a45a");
   }
   {
     const [x, z] = LUG[12], o = new Obra(x, z, Y);
@@ -5488,7 +5537,11 @@ var PREMIOS = {
   66: { mes: "Noviembre", titulo: "Pesca en lagunas", texto: "La pesca es otra opción en el distrito. Varias lagunas ofrecen la práctica de este deporte. Pero como la pesca es buena tenés el premio de avanzar 2 casilleros.", ref: "pesca", fx: { ir: 68 } },
   69: { mes: "Diciembre", titulo: "Aniversario del distrito", texto: "Se termina el año y el juego. El distrito cumple su aniversario; hay festejos en la Plaza Central y te quedás a mirar todo desde la mañana hasta última hora. Retrocedés 5 casilleros.", ref: "fiestas", fx: { ir: 64 } }
 };
+var PASEOS = {
+  esc: { titulo: "Cascada La Escondida", ref: "escondida", texto: "Un salto de agua escalonado de unos 4 metros de altura sobre el río Quequén Salado, cerca de la localidad de Irene. Es de acceso libre y no tiene servicios en el lugar." }
+};
 var REFS = {
+  escondida: ["Cascada La Escondida", "Está cerca de la localidad de Irene, en el partido de Coronel Dorrego. Tiene forma escalonada y una altura de aproximadamente 4 metros. Se llega tomando un desvío desde la Ruta Nacional 3 y siguiendo por caminos rurales; en los sectores con cruce de arroyo conviene ir en camioneta o en un vehículo alto. No tiene servicios en el lugar."],
   marisol: ["Marisol", "Villa turística ubicada en el sudeste del partido de Coronel Dorrego. A Marisol se llega por la Ruta Nacional N° 3, a la altura del km. 531, se recorre el acceso pavimentado a la ciudad de Oriente (20 Km.) y luego 22 Km. de camino afirmado y entoscado debidamente. Lugar ideal para la pesca y la práctica de deportes náuticos."],
   quequen: ["Río Quequén Salado", "Nace de vertientes naturales, a 170 metros sobre el nivel del mar. Pertenece a los ríos de Ventania y su recorrido alcanza unos 135 kms. para llegar hasta el Mar Argentino. Divide los partidos de Coronel Pringles, Tres Arroyos y Coronel Dorrego en sus distintos cursos superior e inferior. Se pueden visitar: Puente Nuevo, Puente Viejo, el Molino de la Rosa, Cascada Cifuentes (la más alta del territorio bonaerense, 8 mts de altura), Cascada Mulpunleufú, Cueva del Tigre, desembocadura en el Mar."],
   vivero: ["Vivero Parque Municipal", "Lugar de esparcimiento ubicado en la ciudad cabecera. Predio de tupida arboleda junto a turistas que pasan por la ciudad."],
@@ -5738,7 +5791,7 @@ function crearMundo(esc2, ren2) {
     });
   }
   const { arb } = lugares(esc2, V);
-  const campos = [[-20, -1, 9, 4], [0, -1, 7, 3.6], [38, -1, 4, 3], [4, -20, 8, 3.6], [-36, -20, 4.5, 3.5], [-34, 17, 3.4, 3], [42, 33, 8, 3]];
+  const campos = [[-20, -1, 9, 4], [0, -1, 7, 3.6], [38, -1, 4, 3], [-36, -20, 4.5, 3.5], [-34, 17, 3.4, 3], [42, 33, 8, 3]];
   const enCampo = (x, z) => campos.some(([a, b, w, h]) => Math.abs(x - a) < w && Math.abs(z - b) < h);
   for (const [a, b, w, h] of campos) for (let x = a - w; x < a + w; x += 0.62) for (let z = b - h; z < b + h; z += 0.62) if (dCam(x, z) > 3.9) V.mata(x + rr(-0.2, 0.2), alto(x, z), z + rr(-0.2, 0.2), rr(1, 1.35), 0.5, "#e6bd55");
   const libre = (x, z, r) => {
@@ -5977,7 +6030,7 @@ var fiesta = false;
 var giroU = 0;
 var altU = 0;
 var zoomU = 1;
-var VL = { 0: { y: 4, d: 26 }, 3: { y: 1.7, d: 14, yaw: 0.35, p: 0.24 }, 5: { y: 2.6, dx: 1.8, d: 14, yaw: 0.35, p: 0.2 }, 7: { y: 2.6, d: 13, p: 0.12, dz: -3 }, 9: { y: 2.2, d: 13.5, yaw: -0.25, p: 0.18 }, 12: { y: 1.6, d: 13, yaw: -0.3, p: 0.22 }, 16: { y: 5.4, d: 20, yaw: -0.35, p: 0.08 }, 18: { y: 2.6, d: 14, p: 0.14 }, 21: { y: 3.6, dx: 1.6, d: 14, yaw: 0.2, p: 0.08 }, 22: { y: 2.4, d: 14, yaw: 0.3, p: 0.16 }, 34: { y: 2.8, d: 15, yaw: 0.35, p: 0.14 }, 40: { y: 2.8, d: 14, yaw: 0.25, p: 0.12 }, 51: { y: 2.4, dx: 0.6, d: 17, yaw: 0.3, p: 0.14 }, 58: { y: 3, d: 16, yaw: -0.2, p: 0.12 }, 62: { y: 2.1, d: 13.5, yaw: 0.25, p: 0.14 }, 66: { y: 1.1, d: 9.6, yaw: -0.1, p: 0.5, dx: 0.4 }, 69: { y: 3.4, d: 16, yaw: -0.45, p: 0.16 } };
+var VL = { esc: { y: 1.7, d: 12.5, yaw: -0.12, p: 0.24 }, 0: { y: 4, d: 26 }, 3: { y: 1.7, d: 14, yaw: 0.35, p: 0.24 }, 5: { y: 2.6, dx: 1.8, d: 14, yaw: 0.35, p: 0.2 }, 7: { y: 2.6, d: 13, p: 0.12, dz: -3 }, 9: { y: 2.2, d: 13.5, yaw: -0.25, p: 0.18 }, 12: { y: 1.6, d: 13, yaw: -0.3, p: 0.22 }, 16: { y: 5.4, d: 20, yaw: -0.35, p: 0.08 }, 18: { y: 2.6, d: 14, p: 0.14 }, 21: { y: 3.6, dx: 1.6, d: 14, yaw: 0.2, p: 0.08 }, 22: { y: 2.4, d: 14, yaw: 0.3, p: 0.16 }, 34: { y: 2.8, d: 15, yaw: 0.35, p: 0.14 }, 40: { y: 2.8, d: 14, yaw: 0.25, p: 0.12 }, 51: { y: 2.4, dx: 0.6, d: 17, yaw: 0.3, p: 0.14 }, 58: { y: 3, d: 16, yaw: -0.2, p: 0.12 }, 62: { y: 2.1, d: 13.5, yaw: 0.25, p: 0.14 }, 66: { y: 1.1, d: 9.6, yaw: -0.1, p: 0.5, dx: 0.4 }, 69: { y: 3.4, d: 16, yaw: -0.45, p: 0.16 } };
 function tam() {
   const w = innerWidth, h = innerHeight;
   ren.setPixelRatio(PR);
@@ -6127,6 +6180,13 @@ function tocar(e) {
       b = +n;
     }
   }
+  for (const n in PASEOS) {
+    const q = LUG[n], d = Math.hypot(p.x - q[0], p.z - q[1]);
+    if (d < m) {
+      m = d;
+      b = n;
+    }
+  }
   if (b) {
     SFX.click();
     mostrarCarta(b, true);
@@ -6160,7 +6220,7 @@ function camara(dt) {
     if (j) meta.t.set(j.g.position.x, 2 + 0.35 * (j.g.position.y - 1), j.g.position.z - 1.5);
     meta.yaw = giroU;
     let tp = 0;
-    if (j) for (const n of [3, 5, 7, 9, 12, 16, 21, 22, 40, 51]) {
+    if (j) for (const n of ["esc", 3, 5, 7, 9, 12, 16, 21, 22, 40, 51]) {
       const q = LUG[n], dz = q[1] - j.g.position.z;
       if (Math.abs(q[0] - j.g.position.x) < 8.5 && dz > 3 && dz < 16) tp = 0.32;
     }
@@ -6504,14 +6564,14 @@ function resumen(n, fx) {
   return t.trim();
 }
 function mostrarCarta(n, soloVer = false) {
-  const p = PREMIOS[n], [tipo, sello] = tipoPremio(n, p.fx), ref = REFS[p.ref], antes = modo === "lugar" ? "juega" : modo;
+  const paseo = PASEOS[n], p = paseo || PREMIOS[n], [tipo, sello] = paseo ? ["premio", ""] : tipoPremio(n, p.fx), ref = REFS[p.ref], antes = modo === "lugar" ? "juega" : modo;
   lugar = n;
   modo = "lugar";
   giroU = altU = 0;
   zoomU = 1;
   document.body.classList.add("cine");
   $("#carta").dataset.tipo = tipo;
-  $("#carta").innerHTML = `<div class="sello">${soloVer ? "De paseo" : sello}</div><div class="mes">${p.mes ? p.mes + " · " : ""}Casillero ${n}</div><h2>${p.titulo}</h2><p class="res">${resumen(n, p.fx)}</p><p>${p.texto}</p>${ref ? `<details><summary>Conocé más: ${ref[0]}</summary><p>${ref[1]}</p></details>` : ""}<button class="btn" id="btn-carta">${soloVer ? "Volver al camino" : "¡Dale!"}</button>`;
+  $("#carta").innerHTML = `<div class="sello">${soloVer ? "De paseo" : sello}</div><div class="mes">${paseo ? "Lugar para visitar" : (p.mes ? p.mes + " · " : "") + "Casillero " + n}</div><h2>${p.titulo}</h2>${paseo ? "" : `<p class="res">${resumen(n, p.fx)}</p>`}<p>${p.texto}</p>${ref ? `<details><summary>Conocé más: ${ref[0]}</summary><p>${ref[1]}</p></details>` : ""}<button class="btn" id="btn-carta">${soloVer ? "Volver al camino" : "¡Dale!"}</button>`;
   const d = $("#dlg-carta");
   d.showModal();
   setTimeout(() => $("#btn-carta").focus({ preventScroll: true }), 50);
@@ -6677,12 +6737,12 @@ function botones() {
   };
   pintarSonido();
   $("#tabla").innerHTML = Object.entries(PREMIOS).map(([n, p]) => `<p><b>${p.mes ? p.mes.toUpperCase() + ": " : ""}Casillero ${n}.</b> ${p.texto}</p>`).join("");
-  $("#refs").innerHTML = Object.entries(REFS).map(([k, [t, x]]) => `<h3>${t}</h3><p>${x}</p><p class="ir">${Object.keys(PREMIOS).filter((n) => PREMIOS[n].ref === k).map((n) => `<button class="btn b" data-ir="${n}">Ver ${PREMIOS[n].titulo} en 3D</button>`).join("")}</p>`).join("");
+  $("#refs").innerHTML = Object.entries(REFS).map(([k, [t, x]]) => `<h3>${t}</h3><p>${x}</p><p class="ir">${Object.entries({ ...PREMIOS, ...PASEOS }).filter(([, p]) => p.ref === k).map(([n, p]) => `<button class="btn b" data-ir="${n}">Ver ${p.titulo} en 3D</button>`).join("")}</p>`).join("");
   $("#refs").addEventListener("click", (e) => {
     const n = e.target.dataset.ir;
     if (!n || ocupado) return;
     $("#dlg-refs").close();
-    mostrarCarta(+n, true);
+    mostrarCarta(PASEOS[n] ? n : +n, true);
   });
   $("#dado-zona").addEventListener("click", jugar);
   document.addEventListener("keydown", (e) => {
