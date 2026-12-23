@@ -4454,28 +4454,27 @@ var Obra = class {
   }
 };
 var LAMP = [];
-function cartel(txt, w, h, o = {}) {
-  const c = lienzo(512, Math.round(512 * h / w), (g, W2, H2) => {
-    g.fillStyle = o.f || "#5a3a20";
+function cartel(txt, w, h) {
+  const c = lienzo(1024, Math.round(1024 * h / w), (g, W2, H2) => {
+    const L = [].concat(txt), b = Math.min(W2, H2) * 0.045;
+    g.fillStyle = "#fff6df";
     g.fillRect(0, 0, W2, H2);
-    if (o.marco !== 0) {
-      g.strokeStyle = o.b || "#e9c877";
-      g.lineWidth = 10;
-      g.strokeRect(12, 12, W2 - 24, H2 - 24);
-    }
-    g.fillStyle = o.c || "#ffe9b8";
+    g.strokeStyle = "#2f5d1e";
+    g.lineWidth = b;
+    g.strokeRect(b / 2, b / 2, W2 - b, H2 - b);
+    g.fillStyle = "#1d1006";
     g.textAlign = "center";
-    g.textBaseline = "middle";
-    const L = [].concat(txt);
-    let s = H2 * 0.8 / L.length;
-    g.font = `${s}px "Lilita One"`;
+    g.textBaseline = "alphabetic";
+    let s = (H2 - b * 4) / L.length / 0.86;
+    const f = () => g.font = `900 ${s}px Nunito`;
+    f();
     const mw = Math.max(...L.map((t) => g.measureText(t).width));
-    if (mw > W2 * 0.88) s *= W2 * 0.88 / mw;
-    g.font = `${s}px "Lilita One"`;
-    L.forEach((t, i) => g.fillText(t, W2 / 2, H2 / 2 + (i - (L.length - 1) / 2) * Math.max(s, H2 * 0.8 / L.length * 0.95) + s * 0.04));
+    if (mw > W2 - b * 3.4) s *= (W2 - b * 3.4) / mw;
+    f();
+    const paso = Math.min((H2 - b * 3) / L.length, s * 1.12);
+    L.forEach((t, i) => g.fillText(t, W2 / 2, H2 / 2 + (i - (L.length - 1) / 2) * paso + s * 0.355));
   });
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex(c, false), roughness: 0.8, emissive: "#fff", emissiveMap: tex(c, false), emissiveIntensity: 0.12 }));
-  m.receiveShadow = true;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex(c, false), color: "#c4beb0" }));
   return m;
 }
 
@@ -4891,6 +4890,8 @@ function lugares(esc2, V) {
   };
   const signo = (t, w, h, x, y, z, ry = 0, o) => pon(cartel(t, w, h, o), x, y, z, ry);
   const poste = (o, t, x, z, w = 3, h = 0.9, alt = 1.6) => {
+    w *= 1.18;
+    h *= 1.3;
     o.barra("mad", "#6b4a30", 0.09, [x - w * 0.38, 0, z], [x - w * 0.38, alt + h, z]).barra("mad", "#6b4a30", 0.09, [x + w * 0.38, 0, z], [x + w * 0.38, alt + h, z]).caja("mad", "#5a3a22", w + 0.2, h + 0.2, 0.12, x, alt - 0.1, z + 0.1);
     signo(t, w, h, o.x + x, o.y + alt + h / 2, o.z + z + 0.18);
   };
@@ -5013,7 +5014,7 @@ function lugares(esc2, V) {
     poste(w, "MARISOL", 0, 0, 3.4, 1);
     w.fin(esc2);
     const q = new Obra(x + 2.6, z - 5.2, alto(x + 2.6, z - 5.2));
-    poste(q, ["LA PLAYA QUE", "ELIGIÓ MARADONA"], 0, 0, 3.4, 1.15, 2.1);
+    poste(q, ["LA PLAYA QUE", "ELIGIÓ MARADONA"], 0, 0, 3.7, 1.15, 2.1);
     q.fin(esc2);
     const ar = new Obra(x - 2, z - 4, alto(x - 2, z - 4));
     for (const s of [-1.5, 1.5]) ar.barra("esmalte", "#fff", 0.08, [s, -0.1, 0], [s, 1.9, 0]).barra("esmalte", "#fff", 0.045, [s, 1.9, 0], [s, 0, -1]);
@@ -5136,8 +5137,8 @@ function lugares(esc2, V) {
       });
     }
     {
-      const w = new Obra(x + 3.75, z + 2, alto(x + 3.75, z + 2));
-      poste(w, ["CASCADA", "CIFUENTES"], 0, 0, 2, 0.85, 0.8);
+      const w = new Obra(x + 1.3, z + 4.3, Math.max(0.3, alto(x + 1.3, z + 4.3)));
+      poste(w, ["CASCADA", "CIFUENTES"], 0, 0, 1.9, 0.75, 0.95);
       w.fin(esc2);
     }
     dgo({ anteojos: 1 }, x - 5.2, z + 4.6, 0.35, 0.85, alto(x - 5.2, z + 4.6));
@@ -5182,8 +5183,8 @@ function lugares(esc2, V) {
     anim.push((t) => {
       t2.offset.y = t * 0.5;
     });
-    const w = new Obra(x - 6.2, z + 3.2, Y);
-    poste(w, ["CASCADA", "LA ESCONDIDA"], 0, 0, 3.2, 1.3, 1);
+    const w = new Obra(x + 1, z + 4.1, Y);
+    poste(w, ["CASCADA", "LA ESCONDIDA"], 0, 0, 2.4, 0.9, 0.3);
     w.fin(esc2);
     dgo({ anteojos: 1, pose: "saluda" }, x - 3.6, z + 3.4, 0.3, 0.8, alto(x - 3.6, z + 3.4));
     [["arbol", -7.4, -2.6, 0.7], ["arbusto", 6.8, -1.4, 0.9], ["arbusto", -6.4, -0.4, 0.8]].forEach(([t, a, b, s]) => arb(t, x + a, z + b, s));
@@ -5223,8 +5224,8 @@ function lugares(esc2, V) {
     o.en(-5.9, -0.05, 3, 0.35, 1, () => bici(o));
     o.fin(esc2);
     dgo({ casco: 1, anteojos: 1, pose: "jarra" }, x - 3.9, z + 3.3, 0.15, 0.85);
-    const w = new Obra(x + 5.6, z + 2.6, Y);
-    poste(w, "PARAJE LA FE", 0, 0, 3, 0.9);
+    const w = new Obra(x - 0.6, z + 1.32, Y + 2.5);
+    poste(w, "PARAJE LA FE", 0, 0, 3, 0.65, 0.3);
     w.fin(esc2);
   }
   {
@@ -5274,8 +5275,8 @@ function lugares(esc2, V) {
     o.fin(esc2);
     const cs = cartel("OLIVO", 1.6, 0.8, { f: "#fff3d0", c: "#4b6a14", marco: 0 });
     pon(cs, x, Y + 1.85, z - 1.55);
-    const w = new Obra(x - 9.6, z + 3.2, Y);
-    poste(w, ["FIESTA PROVINCIAL", "DEL OLIVO"], 0, 0, 3.6, 1.4, 1.5);
+    const w = new Obra(x - 2.4, z + 4, Y);
+    poste(w, ["FIESTA PROVINCIAL", "DEL OLIVO"], 0, 0, 2.8, 0.9, 0.3);
     w.fin(esc2);
     luces([x - 7, 4.6, z + 3.4], [x, 4.4, z + 3.6], 12);
     luces([x, 4.4, z + 3.6], [x + 7, 4.6, z + 3.4], 12);
@@ -5470,8 +5471,8 @@ function lugares(esc2, V) {
     o.faro(7.4, 2.6, 3);
     o.fin(esc2);
     humo(x + 5.4, Y + 4.2, z);
-    const w = new Obra(x - 8.4, z + 3.4, Y);
-    poste(w, ["SAN ROMÁN · CALVO", "EL ZORRO · EL PERDIDO", "APARICIO · IRENE"], 0, 0, 4.2, 1.7, 0.9);
+    const w = new Obra(x - 2.1, z + 3.9, Y);
+    poste(w, ["SAN ROMÁN · CALVO", "EL ZORRO · EL PERDIDO", "APARICIO · IRENE"], 0, 0, 3.1, 1.1, 0.25);
     w.fin(esc2);
     dgo({ pose: "saluda" }, x + 2.6, z + 2.8, 0.1, 0.9);
   }
@@ -5492,7 +5493,7 @@ function lugares(esc2, V) {
     }
     o.fin(esc2);
     banderines([x - 4, 6.4, z + 0.1], [x + 4, 6.4, z + 0.1], 14);
-    signo(["FIESTA DE LAS", "COLECTIVIDADES"], 5, 1.7, x, Y + 3.5, z - 4.02, 0, { f: "#7a1f3a" });
+    signo(["FIESTA DE LAS", "COLECTIVIDADES"], 4.6, 1.3, x, Y + 4.05, z - 4.02, 0, { f: "#7a1f3a" });
     dgo({ pose: "saluda" }, x - 1.6, z - 1.4, 0.15, 0.95, Y + 0.9);
     dgo({ sombrero: 1, piel: "o", pose: "jarra" }, x + 1.7, z - 1.6, -0.15, 0.9, Y + 0.9);
     LAMP.push(new THREE.Vector3(x, 4, z));
@@ -5532,8 +5533,8 @@ function lugares(esc2, V) {
     }));
     LAMP.push(new THREE.Vector3(x - 0.3, 1.8, z + 2.6));
     dgo({ sombrero: 1, pose: "saluda" }, x - 2.3, z + 2.6, 0.35, 0.9);
-    const w = new Obra(x + 6.6, z + 2, Y);
-    poste(w, ["FIESTA DE LAS", "LLANURAS"], 0, 0, 3.3, 1.4, 1.5);
+    const w = new Obra(x + 0.4, z - 3, Y);
+    poste(w, ["FIESTA DE LAS", "LLANURAS"], 0, 0, 2.9, 1.1, 3.1);
     w.fin(esc2);
   }
   const relieve = (x, z, w, d, cz, hf, cf) => {
@@ -5683,7 +5684,7 @@ function lugares(esc2, V) {
       });
     });
     const w = new Obra(x + 1.26, z - 0.72, 2.05);
-    poste(w, ["EX USINA", "HIDROELÉCTRICA"], 0, 0, 2.1, 0.95, 0.75);
+    poste(w, ["EX USINA", "HIDROELÉCTRICA"], 0, 0, 2.55, 0.85, 0.85);
     w.fin(esc2);
     dgo({ pose: "saluda" }, x - 2.2, z + 7.1, 0.2, 0.55, alto(x - 2.2, z + 7.1));
   });
@@ -5752,8 +5753,8 @@ function lugares(esc2, V) {
         r.position.y = 1.5 + Math.abs(Math.sin(t * 7 + i)) * 0.05;
       });
     }
-    const w = new Obra(x - 6.6, z + 5.6, hf(-6.6, 5.6) - 0.1);
-    poste(w, ["LAS QUEBRADAS", "RURAL BIKE"], 0, 0, 3.4, 1.3, 0.9);
+    const w = new Obra(x - 1.9, z + 5.8, hf(-1.9, 5.8) - 0.1);
+    poste(w, ["LAS QUEBRADAS", "RURAL BIKE"], 0, 0, 2.7, 0.95, 0.7);
     w.fin(esc2);
   }
   {
@@ -5789,7 +5790,7 @@ function lugares(esc2, V) {
     });
     o.fin(esc2);
     const w = new Obra(x + 1.2, z + 5.6, hf(1.2, 5.6) - 0.1);
-    poste(w, ["RESERVA NATURAL", "DUNAS DE LA", "PAMPA AUSTRAL"], 0, 0, 2.7, 1.3, 0.45);
+    poste(w, ["RESERVA NATURAL", "DUNAS DE LA", "PAMPA AUSTRAL"], 0, 0, 3.1, 1.45, 0.45);
     w.fin(esc2);
     dgo({ anteojos: 1 }, x - 3.2, z + 5, 0.2, 0.75, hf(-3.2, 5));
   }
@@ -5830,8 +5831,8 @@ function lugares(esc2, V) {
     o.faro(-6.4, 2.4).faro(6.2, 2);
     o.fin(esc2);
     dgo({ sombrero: 1 }, x - 2.6, z + 3, 0.25, 0.9);
-    const w = new Obra(x - 6.3, z + 4, Y);
-    poste(w, "LA FRANCISCA", 0, 0, 3.2, 0.8, 1.1);
+    const w = new Obra(x + 0.3, z + 4.8, Y);
+    poste(w, "LA FRANCISCA", 0, 0, 2.5, 0.5, 0.25);
     w.fin(esc2);
     arb("arbol", x - 7.6, z - 3.4, 1);
     arb("arbol", x + 7.6, z - 4, 1.05);
@@ -5934,8 +5935,8 @@ function lugares(esc2, V) {
       p.needsUpdate = true;
     });
     dgo({ vikingo: 1 }, x - 2.4, z + 2.8, 0.25, 0.95);
-    const w = new Obra(x - 6, z + 3.6, Y);
-    poste(w, "LOS VIKINGOS", 0, 0, 3, 0.8, 1.1);
+    const w = new Obra(x + 0.2, z + 5, Y);
+    poste(w, "LOS VIKINGOS", 0, 0, 2.5, 0.5, 0.25);
     w.fin(esc2);
     arb("pino", x - 7.4, z - 3, 1);
     arb("pino", x + 7, z - 4.6, 1.1);
@@ -5961,8 +5962,8 @@ function lugares(esc2, V) {
     humo(x - 0.4, Y + 5, z - 3.2);
     LAMP.push(new THREE.Vector3(x - 1.6, 1, z - 0.9));
     dgo({ color: "#b5532e", pose: "jarra" }, x - 1.9, z + 2.2, 0.15, 0.9);
-    const w = new Obra(x - 6.6, z + 4, Y);
-    poste(w, ["HORNO EL PARQUE", "DESDE 1955"], 0, 0, 3.6, 1.2, 1);
+    const w = new Obra(x + 0.6, z + 4.8, Y);
+    poste(w, ["HORNO EL PARQUE", "DESDE 1955"], 0, 0, 2.7, 0.85, 0.25);
     w.fin(esc2);
     arb("eucalipto", x - 7.8, z - 4.2, 1);
     arb("eucalipto", x + 7.4, z - 5, 1.05);
@@ -6004,8 +6005,8 @@ function lugares(esc2, V) {
     }
     LAMP.push(new THREE.Vector3(x, 1.7, z + 3.9));
     dgo({ sombrero: 1 }, x + 1.7, z + 3.5, -0.2, 0.85);
-    const w = new Obra(x - 7.4, z + 1.2, Y);
-    poste(w, "LA ALBORADA", 0, 0, 3, 0.8, 1.1);
+    const w = new Obra(x - 0.8, z + 5.2, Y);
+    poste(w, "LA ALBORADA", 0, 0, 2.4, 0.5, 0.2);
     w.fin(esc2);
     arb("arbol", x - 7.8, z - 4.4, 1.15);
     arb("eucalipto", x + 8.6, z - 6, 1.1);
@@ -6800,7 +6801,7 @@ function camara(dt) {
     meta.t.set(q[0] + (v.dx || 0), v.y, q[1] + (v.dz || 0));
     meta.yaw = (v.yaw || 0) + giroU + (quieto ? 0 : Math.sin(tiempo * 0.25) * 0.07);
     meta.pitch = clamp((v.p || 0.15) + altU, 0.03, 1.2);
-    meta.d = v.d * zoomU * (an ? 1.14 : 1.35);
+    meta.d = v.d * zoomU * (an ? 1.14 : n === 9 ? 1.1 : 1.35);
     meta.ox = an ? 0.2 : 0;
     meta.oy = an ? 0 : 0.25;
   } else if (modo === "mapa") {
@@ -6855,9 +6856,9 @@ function cuadro(ms) {
       niv++;
       lenta = 0.02;
       if (niv === 1) PR = Math.min(PR, 1.15);
-      if (niv === 2) PR = 0.85;
-      if (niv === 3) bloom.enabled = false;
-      if (niv === 4) PR = 0.62;
+      if (niv === 2) bloom.enabled = false;
+      if (niv === 3) PR = Math.min(PR, 1);
+      if (niv === 4 && innerWidth > 900) PR = 0.75;
       tam();
     }
   }
@@ -7509,7 +7510,7 @@ function botones() {
 }
 (async () => {
   try {
-    await Promise.all([document.fonts.load('40px "Lilita One"'), document.fonts.load("700 16px Nunito")]);
+    await Promise.all([document.fonts.load('40px "Lilita One"'), document.fonts.load("700 16px Nunito"), document.fonts.load("900 40px Nunito", "RESERVA ÍÓÉÁÑ·")]);
   } catch (e) {
   }
   await espera(60);
