@@ -95,24 +95,26 @@ function etiqueta(){const j=jugadores[turno],e=$("#etiqueta"),ver=j&&(modo==="ju
 function portada(){
   $("#elegir").innerHTML=NOMBRES.map((n,i)=>`<div class="jc on" style="--c:${COLORES[i]}" data-i="${i}"><button class="ret" role="checkbox" aria-checked="true" aria-label="Juega la ficha ${n}"><img src="${FIG[i]}" alt=""></button><input type="text" id="nombre-${i}" value="${n}" maxlength="12" aria-label="Nombre de la ficha ${n}"></div>`).join("");
   $("#elegir").querySelectorAll(".ret").forEach(o=>o.addEventListener("click",()=>{const c=o.closest(".jc"),on=!c.classList.contains("on");c.classList.toggle("on",on);o.setAttribute("aria-checked",on);SFX.click();}));
-  $("#btn-empezar").onclick=()=>{const sel=[...document.querySelectorAll(".jc.on")].map(c=>+c.dataset.i);if(sel.length<2){$("#aviso").textContent="Elegí al menos 2 aceitunas para jugar.";return;}$("#aviso").textContent="";SFX.premio();const lista=sel.map(i=>({i,nombre:$("#nombre-"+i).value.trim()||NOMBRES[i],color:COLORES[i]}));if(intro.visto)iniciar(lista);else presentar().then(()=>iniciar(lista));};
-  $("#btn-escuchar").onclick=()=>{SFX.click();presentar().then(()=>{modo="portada";horaMeta=.5;$("#portada").classList.remove("oculto");});};
+  $("#btn-empezar").onclick=()=>{const sel=[...document.querySelectorAll(".jc.on")].map(c=>+c.dataset.i);if(sel.length<2){$("#aviso").textContent="Elegí al menos 2 aceitunas para jugar.";return;}$("#aviso").textContent="";SFX.premio();const lista=sel.map(i=>({i,nombre:$("#nombre-"+i).value.trim()||NOMBRES[i],color:COLORES[i]}));iniciar(lista);};
   $("#cara-dgo").src=FIG.dgo;
 }
 /* ---------- presentación hablada de Dgo ---------- */
-const GUION=[["hola",null,"¡Hola! ¿Cómo andás? Yo soy <b>Dgo</b>, la aceituna más paseandera de Coronel Dorrego."],["letras",null,"¡Vení conmigo! Te muestro mi pago en un ratito, y después jugamos."],["marisol",3,"Acá está <b>Marisol</b>. Es la playa tranquila que eligió Diego Maradona para descansar."],["usina",5,"Este es el <b>río Quequén Salado</b>. Mirá qué linda está la ex Usina Hidroeléctrica. ¡Y nosotros, en kayak!"],["cifuentes",9,"Esta es la <b>Cascada Cifuentes</b>. ¡Escuchá cómo cae el agua!"],["quebradas","quebradas","¿Te gusta pedalear? En <b>Las Quebradas</b> te espera el rural bike."],["olivo",18,"En abril llega la <b>Fiesta Provincial del Olivo</b>. Imaginate: para una aceituna, es la mejor fiesta del año."],["listo",null,"¡Listo! Ahora te toca a vos. Tirá el dado, ¡y a pasear por Coronel Dorrego!"]];
-const intro={n:null,t0:0,visto:false,fig:null,nivel:()=>0};let volumen=null;
+const GUION=[["hola",null,"¡Hola! ¿Cómo andás? Yo soy <b>Dgo</b>, la aceituna más paseandera de Coronel Dorrego."],["letras",null,"¡Vení conmigo! Te muestro mi pago en un ratito, y después jugamos."],["marisol",3,"Acá está <b>Marisol</b>. Es la playa tranquila que eligió Diego Maradona para descansar."],["usina",5,"Este es el <b>río Quequén Salado</b>. Mirá qué linda está la ex Usina Hidroeléctrica. ¡Y nosotros, en kayak!"],["cifuentes",9,"Esta es la <b>Cascada Cifuentes</b>. ¡Escuchá cómo cae el agua!"],["quebradas","quebradas","¿Te gusta pedalear? En <b>Las Quebradas</b> te espera el rural bike."],["olivo",18,"En abril llega la <b>Fiesta Provincial del Olivo</b>. Imaginate: para una aceituna, es la mejor fiesta del año."],["listo",null,"¡Listo! Ahora te toca a vos. Elegí tu aceituna, ¡y a pasear por Coronel Dorrego!"]];
+const intro={n:null,t0:0,fig:null,nivel:()=>0};let volumen=null;
 function moverHablador(){
   const f=intro.fig;if(!f)return;f.visible=modo==="intro";if(!f.visible)return;const an=innerWidth>820,h=2*Math.tan(15*Math.PI/180)*12,w=h*hcam.aspect,b=$("#intro-globo").getBoundingClientRect(),bajo=innerHeight<=480,e=bajo?.92:an?Math.min(1.08,b.left/innerWidth*w/3.3):.62;
   f.scale.setScalar(e);if(an||bajo)f.position.set((b.left/innerWidth-.5)*w-e*1.72,-h/2+.2,0);else f.position.set(-w/2+e*1.75,(.5-b.top/innerHeight)*h+.05,0);f.rotation.y=an||bajo?.22:.16;animarDgo(f,tiempo);f.userData.hablar(intro.nivel(),tiempo);
 }
 function caer(){try{const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);let y=0;for(let i=0;i<d.length;i++){y+=((Math.random()*2-1)-y)*.18;d[i]=y;}const o=ac.createBufferSource(),g=ac.createGain();o.buffer=b;o.loop=true;g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(.16,ac.currentTime+.6);o.connect(g).connect(volumen);o.start();return o;}catch(e){return null;}}
 async function presentar(){
-  intro.visto=true;let salteado=false,cortar=()=>{},fuente=null;const saltar=new Promise(r=>cortar=()=>{salteado=true;r();}),tecla=e=>{if(e.key==="Escape")cortar();};
+  let salteado=false,cortar=()=>{},fuente=null;const saltar=new Promise(r=>cortar=()=>{salteado=true;r();}),tecla=e=>{if(e.key==="Escape")cortar();};
   if(!intro.fig){intro.fig=crearHablador();hud.add(intro.fig);}
   $("#portada").classList.add("oculto");$("#intro").classList.remove("oculto");$("#intro-saltar").onclick=()=>{SFX.click();cortar();};addEventListener("keydown",tecla);setTimeout(()=>$("#intro-saltar").focus({preventScroll:true}),50);
   let an=null,datos=null;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();an=ac.createAnalyser();an.fftSize=512;datos=new Uint8Array(512);volumen=ac.createGain();volumen.gain.value=sonido?1:0;an.connect(volumen).connect(ac.destination);}catch(e){an=null;}
   intro.n=null;intro.t0=tiempo;modo="intro";horaMeta=.3;const velo=$("#velo");
+  // los navegadores no dejan sonar una página hasta el primer toque: si pasa eso, Dgo saluda y espera
+  if(an&&sonido){await Promise.race([ac.resume().catch(()=>{}),espera(300)]);if(ac.state!=="running"){$("#intro-globo").innerHTML="¡Hola! <b>Tocá la pantalla</b> para escucharme.";
+    await Promise.race([saltar,new Promise(r=>{const f=()=>{ac.resume().then(()=>{if(ac.state==="running"){removeEventListener("click",f,true);removeEventListener("keydown",f,true);r();}});};addEventListener("click",f,true);addEventListener("keydown",f,true);})]);}}
   for(const[k,n,texto]of GUION){
     if(salteado)break;const[dur,b64]=VOZ[k];
     if(n!==intro.n){if(!quieto){velo.classList.add("si");await Promise.race([espera(260),saltar]);}intro.n=n;intro.t0=tiempo;camara(0);Object.assign(vista,{yaw:meta.yaw,pitch:meta.pitch,d:meta.d,ox:meta.ox,oy:meta.oy});vista.t.copy(meta.t);await Promise.race([espera(90),saltar]);velo.classList.remove("si");}
@@ -203,6 +205,6 @@ function botones(){
   try{await Promise.all([document.fonts.load('40px "Lilita One"'),document.fonts.load('700 16px Nunito')]);}catch(e){}
   await espera(60);
   try{iniciarMotor();}catch(e){console.error(e);$("#carga").innerHTML="<p>Este navegador no pudo iniciar los gráficos 3D. Probá con Chrome, Edge o Firefox actualizados, y con la aceleración por hardware activada.</p>";return;}
-  portada();botones();dibujar(.016);$("#carga").classList.add("fuera");$("#portada").classList.remove("oculto");if(!window.__quieto)requestAnimationFrame(cuadro);
+  portada();botones();dibujar(.016);$("#carga").classList.add("fuera");if(!window.__quieto)requestAnimationFrame(cuadro);if(!window.__sinIntro)presentar().then(()=>{modo="portada";horaMeta=.5;$("#portada").classList.remove("oculto");});else $("#portada").classList.remove("oculto");
   window.DGO={get ocupado(){return ocupado},get fase(){return fase},get jugadores(){return jugadores},jugar,iniciar,dibujar,mostrarCarta,presentar,intro,verMapa,ren,salta(){Object.assign(vista,{yaw:meta.yaw,pitch:meta.pitch,d:meta.d,ox:meta.ox,oy:meta.oy});vista.t.copy(meta.t);},hora(h){mundo.hora=horaMeta=h;},poner(i,p){jugadores[i].pos=p;jugadores[i].g.position.copy(sitio(jugadores[i]));},turno(i){turno=i;fase="juego";refrescar();},info:()=>ren.info};
 })();
