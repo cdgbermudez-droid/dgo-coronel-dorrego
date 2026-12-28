@@ -26,30 +26,30 @@ const S=new THREE.SphereGeometry(1,28,20);
 /* tubo que se afina de una punta a la otra */
 const tubo=(pts,r0,r1=r0,n=20,cerrado=false)=>{const c=new THREE.CatmullRomCurve3(pts.map(p=>p.isVector3?p:new THREE.Vector3(...p)),cerrado),m=10,g=new THREE.TubeGeometry(c,n,1,m,cerrado),p=g.attributes.position,v=new THREE.Vector3();for(let i=0;i<=n;i++){const o=c.getPointAt(cerrado?i/n%1:i/n),r=r0+(r1-r0)*i/n;for(let j=0;j<=m;j++){const k=i*(m+1)+j;v.fromBufferAttribute(p,k).sub(o).multiplyScalar(r).add(o);p.setXYZ(k,v.x,v.y,v.z);}}return g;};
 const labio=k=>M('lab'+k,()=>tubo(contorno(k).filter((_,i,a)=>i<a.length-1).map(q=>enPiel(q.x*1.03,q.y*1.03,1.004)),.034,.034,72,true));
-const ojoT=M('ojo',()=>aparte(()=>tex(lienzo(1024,512,(g,W,H)=>{g.fillStyle='#fbfaf6';g.fillRect(0,0,W,H);const X=W/4,Y=H/2;const v=g.createRadialGradient(X,Y,90,X,Y,250);v.addColorStop(0,'#fbfaf600');v.addColorStop(1,'#cfd3cc55');g.fillStyle=v;g.fillRect(0,0,W/2,H);
-  const r=112,q=g.createRadialGradient(X,Y,r*.3,X,Y,r);q.addColorStop(0,'#a8702c');q.addColorStop(.55,'#6f3f16');q.addColorStop(.88,'#3a1d0a');q.addColorStop(1,'#1a0d06');g.fillStyle=q;g.beginPath();g.arc(X,Y,r,0,7);g.fill();for(let i=0;i<170;i++){const a=R()*6.283,c=Math.cos(a),s=Math.sin(a);g.strokeStyle=R()>.5?`rgba(222,160,80,${rr(.12,.45)})`:`rgba(30,12,4,${rr(.1,.4)})`;g.lineWidth=rr(.8,2.4);g.beginPath();g.moveTo(X+c*r*.42,Y+s*r*.42);g.lineTo(X+c*r*rr(.7,.95),Y+s*r*rr(.7,.95));g.stroke();}
-  g.fillStyle='#060403';g.beginPath();g.arc(X,Y,r*.5,0,7);g.fill();g.strokeStyle='#1a0d06aa';g.lineWidth=7;g.beginPath();g.arc(X,Y,r,0,7);g.stroke();}),false)));
-const ojoM=new THREE.MeshPhysicalMaterial({map:ojoT,roughness:.22,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.1}),brillo=new THREE.MeshBasicMaterial({color:'#fff'}),oscuro=mk('#2a3410',{roughness:.7,clearcoat:.1}),lente=mk('#15171a',{roughness:.04,metalness:.55,envMapIntensity:1.6}),
-  dentro=new THREE.MeshStandardMaterial({color:'#3b0d0c',roughness:.8,side:THREE.BackSide,envMapIntensity:.2}),diente=mk('#f4efe2',{roughness:.22,clearcoat:.8}),lengua=mk('#c4504c',{roughness:.45,clearcoat:.5,bumpMap:poros,bumpScale:2}),cabM=new THREE.MeshStandardMaterial({color:'#6b5a34',map:foto('cort',0,true),normalMap:foto('cort',1),roughness:.95}),
+const ojoT=M('ojo',()=>tex(lienzo(1024,512,(g,W,H)=>{g.fillStyle='#ffffff';g.fillRect(0,0,W,H);g.fillStyle='#0b0a09';g.beginPath();g.ellipse(W/4,H/2,60,58,0,0,7);g.fill();}),false));
+const ojoM=new THREE.MeshPhysicalMaterial({map:ojoT,roughness:.35,clearcoat:.6,clearcoatRoughness:.25,envMapIntensity:.6}),brillo=new THREE.MeshBasicMaterial({color:'#fff'}),oscuro=mk('#2a3410',{roughness:.7,clearcoat:.1}),lente=mk('#15171a',{roughness:.04,metalness:.55,envMapIntensity:1.6}),
+  dentro=new THREE.MeshStandardMaterial({color:'#1c0706',roughness:.8,side:THREE.BackSide,envMapIntensity:.2}),cabM=new THREE.MeshStandardMaterial({color:'#6b5a34',map:foto('cort',0,true),normalMap:foto('cort',1),roughness:.95}),
   hojaM=mk('#5d7a34',{roughness:.55,clearcoat:.2,side:THREE.DoubleSide}),pasto=mk('#c9a058',{roughness:.9,clearcoat:0,bumpMap:trama,bumpScale:3});
 const T=(x=0,y=0,z=0,sx=1,sy=sx,sz=sx,rx=0,ry=0,rz=0)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),new THREE.Vector3(sx,sy,sz));
 /* junta las piezas quietas por material: cada Dgo se dibuja en pocas pasadas */
 const cache={};
 function juntar(clave,f){if(!cache[clave]){const m=new Map(),a=(mat,g,t)=>{const q=(g.index?g.toNonIndexed():g.clone());for(const k in q.attributes)if(!['position','normal','uv'].includes(k))q.deleteAttribute(k);if(t)q.applyMatrix4(t);if(!m.has(mat))m.set(mat,[]);m.get(mat).push(q);};f(a);cache[clave]=[...m].map(([k,v])=>[k,mergeGeometries(v)]);}
   const G=new THREE.Group();for(const[m,g]of cache[clave]){const o=new THREE.Mesh(g,m);o.castShadow=m!==brillo&&m!==dentro;o.receiveShadow=true;G.add(o);}return G;}
+/* esqueleto del brazo: hombro y codo; la piel se dobla de a poco en el codo */
+function huesos(g,m,f,codos){const h=new THREE.Bone(),c=new THREE.Bone(),V=f.map(p=>new THREE.Vector3(...p));if(!g.attributes.skinIndex){const n=g.attributes.position.count,si=new Uint16Array(n*4),w=new Float32Array(n*4),p=new THREE.Vector3(),q=new THREE.Vector3(),l1=new THREE.Line3(V[0],V[1]),l2=new THREE.Line3(V[1],V[2]);for(let i=0;i<n;i++){p.fromBufferAttribute(g.attributes.position,i);const a=l1.closestPointToPoint(p,true,q).distanceTo(p),b=l2.closestPointToPoint(p,true,q).distanceTo(p),k=THREE.MathUtils.smoothstep(a/(a+b+1e-6),.25,.75);si[i*4+1]=1;w[i*4]=1-k;w[i*4+1]=k;}g.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(w,4));}
+  const s=new THREE.SkinnedMesh(g,m);c.position.copy(V[1]);h.add(c);s.add(h);s.updateMatrixWorld(true);s.bind(new THREE.Skeleton([h,c]));s.castShadow=s.receiveShadow=true;s.frustumCulled=false;codos.push(c);return s;}
 /* mano con palma, tres dedos de dos falanges y pulgar */
 const dedos=(a,m,t)=>{a(m,S,t.clone().multiply(T(0,-.03,0,.135,.14,.085)));[[-.085,-.09,-.13,.05],[0,-.12,0,.05],[.085,-.09,.13,.048]].forEach(([x,y,d,r])=>{const p=[[x,y,0],[x+d*.45,y-.13,.02],[x+d*.75,y-.25,.05]];a(m,tubo(p,r*1.12,r*.92,8),t);a(m,S,t.clone().multiply(T(...p[2],r*.95)));a(m,S,t.clone().multiply(T(...p[0],r*1.12)));});const p=[[.1,-.01,.01],[.19,-.03,.05],[.23,-.12,.08]];a(m,tubo(p,.055,.047,8),t);a(m,S,t.clone().multiply(T(...p[2],.049)));};
 export function crearDgo(o={}){
-  const G=new THREE.Group(),C=new THREE.Group();G.add(C);C.position.y=1.32;const pk=o.piel||'v',sk=lisa(pk);
+  const G=new THREE.Group(),C=new THREE.Group();G.add(C);C.position.y=1.27;const pk=o.piel||'v',sk=lisa(pk);
   const cuerpo=new THREE.Mesh(gB,conBoca(pk,1));cuerpo.castShadow=cuerpo.receiveShadow=true;C.add(cuerpo);
   C.add(juntar(JSON.stringify({...o,pose:0}),a=>{
-    a(dentro,S,T(0,-.42,.36,.66,.52,.47));a(lengua,S,T(0,-.76,.44,.3,.13,.27,-.3));
-    for(let i=0;i<9;i++){const d=(i-4)*37,e=1-Math.abs(i-4)*.07,y=-26+34*(1-(d/175)**2)+4,p=enPiel(d,y+18,.955),w=.098*(1-Math.abs(i-4)*.05);a(diente,new RoundedBoxGeometry(w,.15*e,.07,2,.028),T(p.x,p.y,p.z,1,1,1,-.12,Math.atan2(p.x,p.z)));}
+    a(dentro,S,T(0,-.42,.36,.66,.52,.47));
     if(!o.habla)a(sk,labio(1));
-    for(const s of[-1,1]){const E=T(s*.37,.42,.7,1,1,1,0,s*.2),q=t=>E.clone().multiply(t);
-      a(ojoM,S,q(T(0,0,0,.385,.45,.29,o.color?-.27:-.08,-s*.2,0)));if(!o.reza)a(brillo,S,q(T(-s*.03+.085,.15,.278,.048,.048,.016)));if(!o.reza)a(brillo,S,q(T(-s*.03-.075,-.06,.29,.022,.022,.012)));
-      a(sk,new THREE.SphereGeometry(1,28,8,0,6.2832,2.5,.65),q(T(0,-.005,-.01,.42,.485,.325,-.1)));
-      a(oscuro,tubo([[-.27,-.03,0],[-.05,.1,.05],[.27,.0,.0]],.035,.058,14),T(s*.42,1.0,.665,1,1,1,-.25,0,-s*.14));}
+    for(const s of[-1,1]){const E=T(s*.385,.42,.7,1,1,1,0,s*.2),q=t=>E.clone().multiply(t);
+      if(!o.reza){a(ojoM,S,q(T(0,0,0,.4,.48,.28,o.color?-.2:0,-s*.42,0)));a(brillo,S,q(T(-s*.1+.045,o.color?.13:.06,.27,.026,.03,.012)));}
+      else a(oscuro,tubo([[-.33,-.02,.2],[-.16,-.05,.32],[0,-.03,.355],[.16,-.05,.32],[.33,-.02,.2]],.02,.02,20),E);
+      a(oscuro,tubo([[-.17,-.02,0],[-.03,.1,.03],[.15,.07,.01],[.24,-.08,-.03]].map(([x,y,z])=>[x*s,y,z]),.03,.045,14),T(s*.56,.99,.6));}
     a(cabM,tubo([[0,1.2,0],[.02,1.46,0],[.12,1.62,.01],[.2,1.74,.03]],.085,.055,14));a(cabM,S,T(.2,1.74,.03,.066));a(sk,S,T(0,1.24,0,.17,.06,.17));
     if(!o.sombrero&&!o.casco&&!o.vikingo)for(const[r,l,i]of[[.5,.62,.5],[2.5,.5,.35]]){const g=new THREE.PlaneGeometry(1,1,10,4),p=g.attributes.position;for(let k=0;k<p.count;k++){const u=p.getX(k)+.5,v=p.getY(k)*2,w=Math.sin(Math.pow(u,.8)*3.14)*.1;p.setXYZ(k,u*l,-u*u*.2*l+Math.abs(v)*w*.35,v*w);}g.computeVertexNormals();a(hojaM,g,T(.1,1.57,.01,1,1,1,0,r,i));}
     if(o.color){const c=M('t'+o.color,()=>tela(o.color)),pb=[[0,.2],[.35,.19],[.66,.13],[.86,.02],[.9,-.05],[.82,-.12],[.64,-.15]].map(v=>new THREE.Vector2(...v)).reverse();a(c,new THREE.LatheGeometry(new THREE.SplineCurve(pb).getPoints(22),40),T(.06,1.27,-.03,1,1,1,.04,0,-.1));a(c,new THREE.TorusGeometry(.625,.065,10,40),T(0,1.13,0,1,1,1.3,1.5708,0,0));
@@ -59,11 +59,13 @@ export function crearDgo(o={}){
     if(o.vikingo){const cm=M('acero',()=>mk('#aeb4b9',{metalness:.85,roughness:.32,clearcoat:0,bumpMap:poros,bumpScale:3})),or=M('laton',()=>mk('#c8963a',{metalness:.85,roughness:.35,clearcoat:0})),cu=M('cuerno',()=>mk('#e6d6b0',{roughness:.45,bumpMap:poros,bumpScale:2}));a(cm,new THREE.SphereGeometry(1,36,16,0,6.2832,0,1.5),T(0,.98,0,.84,.66,.84));a(or,new THREE.TorusGeometry(.83,.07,12,44),T(0,1.03,0,1,1,1,1.5708));a(or,new THREE.TorusGeometry(.78,.05,8,30,3.1416),T(0,1.0,0,1,.84,1));for(const s of[-1,1])a(cu,tubo([[0,0,0],[s*.34,.06,0],[s*.52,.3,0],[s*.5,.66,0]],.13,.018,16),T(s*.72,1.22,0));}
     if(o.casco){const cm=M('casco',()=>mk('#e3d21c',{roughness:.25,clearcoat:1}));a(cm,new THREE.SphereGeometry(1,36,14,0,6.2832,0,1.5),T(0,.9,0,.88,.64,.97));for(const x of[-.34,0,.34])a(oscuro,new THREE.TorusGeometry(.74,.055,8,28,2.5),T(x,.86,0,1,.98,1.18,0,1.5708,0));a(oscuro,new THREE.TorusGeometry(.9,.04,8,40),T(0,.95,0,.97,1.06,1,1.5708));}
   }));
-  G.userData={C,cuerpo,abre:o.color?-.7:-.5/* las fichas miran hacia la cámara, que las ve desde arriba */,brazos:[],par:[]};
-  for(const s of[-1,1]){const l=new THREE.Mesh(M('parp',()=>new THREE.SphereGeometry(1,28,12,0,6.2832,0,1.32)),sk);const e=new THREE.Group();e.position.set(s*.37,.42,.7);e.scale.set(.42,.48,.345);e.rotation.set(0,s*.2,-s*.03);l.rotation.x=o.reza?1.3:G.userData.abre;l.castShadow=true;e.add(l);C.add(e);if(!o.reza)G.userData.par.push(l);}
+  G.userData={C,cuerpo,brazos:[],codos:[],suelto:!o.pose||o.pose==='saluda',par:[]};
+  // sombra de apoyo: pega la aceituna al piso
+  if(!o.habla&&o.pose!=='manubrio'){const a=new THREE.Mesh(M('apG',()=>new THREE.PlaneGeometry(1.9,1.7).rotateX(-Math.PI/2)),M('apM',()=>new THREE.MeshBasicMaterial({map:tex(lienzo(64,64,g=>{const q=g.createRadialGradient(32,32,3,32,32,32);q.addColorStop(0,'rgba(20,14,4,.72)');q.addColorStop(.45,'rgba(20,14,4,.32)');q.addColorStop(1,'rgba(20,14,4,0)');g.fillStyle=q;g.fillRect(0,0,64,64);}),false),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})));a.position.y=.05;G.add(a);G.userData.apoyo=a;}
+  for(const s of[-1,1]){const l=new THREE.Mesh(M('parp',()=>new THREE.SphereGeometry(1,28,12,0,6.2832,0,1.32)),sk);const e=new THREE.Group();e.position.set(s*.385,.42,.7);e.scale.set(.415,.495,.33);e.rotation.set(0,s*.2,-s*.03);l.rotation.x=1.3;l.visible=!!o.reza;l.castShadow=true;e.add(l);C.add(e);if(!o.reza)G.userData.par.push(l);}
   for(const s of[-1,1]){const pose=o.pose||'saluda',B=new THREE.Group();B.position.set(s*.86,.0,.1);let f;
     if(pose==='reza')f=[[0,0,0],[s*.28,-.25,.45],[-s*.55,-.3,.98]];else if(s===1&&pose==='saluda')f=[[0,0,0],[.5,.05,.05],[.62,.6,.1]];else if(pose==='jarra')f=[[0,0,0],[s*.55,-.18,0],[s*.12,-.55,.22]];else if(pose==='manubrio')f=[[0,0,0],[s*.25,-.3,.5],[-s*.35,-.35,1.05]];else if(s===1&&pose==='mastil')f=[[0,0,0],[.45,-.1,.3],[.5,.15,.75]];else f=[[0,0,0],[s*.42,-.22,.08],[s*.45,-.62,.18]];
-    B.add(juntar(['br',pk,pose,s].join(),a=>{a(sk,tubo(f,.1,.07,18));a(sk,S,T(0,0,0,.12));dedos(a,sk,T(...f[2],s===1&&pose==='saluda'?1:-s,1,1,0,0,s===1&&pose==='saluda'?3.1416:0));}));C.add(B);G.userData.brazos.push(B);}
+    const br=juntar(['br',pk,pose,s].join(),a=>{a(sk,tubo(f,.1,.07,18));a(sk,S,T(0,0,0,.12));dedos(a,sk,T(...f[2],s===1&&pose==='saluda'?1:-s,1,1,0,0,s===1&&pose==='saluda'?3.1416:0));});B.add(huesos(br.children[0].geometry,sk,f,G.userData.codos));C.add(B);G.userData.brazos.push(B);}
   return G;
 }
 /* Dgo que habla: cuatro bocas que se alternan según el volumen de la voz */
@@ -72,4 +74,4 @@ export function crearHablador(){
   G.userData.hablar=(n,t)=>{v+=(n-v)*.55;const b=v<.08?0:v<.26?1:v<.5?2:3;G.userData.cuerpo.material=mat[b];labios.forEach((l,i)=>l.visible=i===b);const{C,brazos}=G.userData;C.rotation.z=Math.sin(t*2.1)*.035+Math.sin(t*5.2)*.03*v;C.rotation.x=-.05*v;C.position.y=1.32+v*.09;brazos[0].rotation.z=Math.sin(t*3.1)*.18*(.3+v);brazos[1].rotation.z=Math.sin(t*4.3)*.28*(.35+v);};
   return G;
 }
-export function animarDgo(G,t,f=0){const{C,par,brazos,abre}=G.userData,s=Math.sin(t*2.4+f);C.scale.set(1-s*.012,1+s*.018,1-s*.012);const k=(t+f*1.7)%4.3,c=k<.16?Math.sin(k/.16*3.14):0;par.forEach(l=>l.rotation.x=abre+c*(1.3-abre));brazos[1].rotation.z=Math.sin(t*3+f)*.1;}
+export function animarDgo(G,t,f=0,aire=0){const{C,par,brazos,codos,suelto,apoyo}=G.userData,s=Math.sin(t*2.4+f);C.scale.set(1-s*.012,1+s*.018,1-s*.012);const k=(t+f*1.7)%4.3,c=k<.16?Math.sin(k/.16*3.14):0;par.forEach(l=>{l.visible=c>.1;l.rotation.x=c*1.8-.5;});if(apoyo)apoyo.visible=aire<.05;if(suelto){brazos[0].rotation.z=Math.sin(t*1.7+f)*.05-aire*1.5;brazos[1].rotation.z=Math.sin(t*2+f)*.06+aire*.2;codos[0].rotation.z=Math.sin(t*2.1+f)*.14-aire*.5;codos[1].rotation.z=Math.sin(t*5+f)*.38;C.rotation.x=aire*.16;}}

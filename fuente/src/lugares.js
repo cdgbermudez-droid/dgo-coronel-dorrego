@@ -1,6 +1,6 @@
 import {matSuelo,THREE,Obra,M,R,rr,cartel,LUG,CAS,LAMP,alto,AGUA,lienzo,tex} from './base.js';
 import {ss,lerp,aparte} from './base.js';
-import {matAgua,matCaida} from './agua.js';
+import {U,matAgua,matCaida} from './agua.js';
 import {crearDgo} from './dgo.js';
 import {letras} from './letras.js';
 export const anim=[]; export const actores=[];
@@ -234,7 +234,7 @@ export function lugares(esc,V){
       k.bola('esmalte',c,1,0,.08,0,1.55,.24,.4,26).bola('esmalte','#fff6e4',1,0,.1,0,1.4,.235,.33,24).bola('liso','#2a211c',.46,-.12,.27,0,1.15,.24,.62,16).caja('esmalte',c,.5,.02,.1,1,.3,0);k.fin(G);
       const d=crearDgo({pose:'manubrio',color:ro,casco:1});d.scale.setScalar(.46);d.rotation.y=Math.PI/2;d.position.set(-.2,.08,0);G.add(d);
       const r=new Obra();r.barra('metal','#e9e4d8',.028,[0,0,-1.15],[0,0,1.15],8);for(const e of[-1,1])r.bola('esmalte',ro,.2,0,0,e*1.25,.35,.7,1.3,10);const re=new THREE.Group();r.fin(re);re.position.set(.42,.74,0);G.add(re);esc.add(G);
-      anim.push(t=>{const u=(t*.036+f0)%1,p=ruta.getPointAt(u),q=ruta.getTangentAt(u),m=t*2.6+i*2;G.position.set(p.x,AGUA+.02+Math.sin(t*1.7+i)*.025,p.z);G.rotation.set(Math.sin(m)*.05,Math.atan2(-q.z,q.x),0,'YXZ');re.rotation.set(Math.sin(m)*.42,Math.cos(m)*.3,0);});});
+      anim.push(t=>{const u=(t*.036+f0)%1,p=ruta.getPointAt(u),q=ruta.getTangentAt(u),m=t*2.6+i*2;G.position.set(p.x,AGUA+.02+Math.sin(t*1.7+i)*.025,p.z);U.ond.value[i].set(p.x,p.z,q.x,q.z);G.rotation.set(Math.sin(m)*.05,Math.atan2(-q.z,q.x),0,'YXZ');re.rotation.set(Math.sin(m)*.42,Math.cos(m)*.3,0);});});
     const w=new Obra(x+1.26,z-.72,2.05);poste(w,['EX USINA','HIDROELÉCTRICA'],0,0,2.55,.85,.85);w.fin(esc);dgo({pose:'saluda'},x-2.2,z+7.1,.2,.55,alto(x-2.2,z+7.1));
   });
   /* Las Quebradas: valle, arroyo y rural bike */ {

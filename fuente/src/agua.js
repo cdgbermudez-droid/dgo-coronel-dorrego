@@ -2,7 +2,7 @@ import {THREE,AGUA,LUG,TIERRA,clamp} from './base.js';
 import {viento} from './follaje.js';
 import {RUMBO,luzAgua} from './efectos.js';
 /* datos compartidos por todas las aguas del juego */
-export const U={uT:viento,uL:luzAgua,tN:{value:TIERRA[2]},tA:{value:null},tM:{value:null},mM:{value:new THREE.Matrix4()},uM:{value:0},sol:{value:new THREE.Vector3(0,1,0)},cs:{value:new THREE.Color()},hor:{value:new THREE.Color()},arr:{value:new THREE.Color()},niebla:{value:new THREE.Vector2(45,185)},
+export const U={uT:viento,uL:luzAgua,tN:{value:TIERRA[2]},tA:{value:null},tM:{value:null},mM:{value:new THREE.Matrix4()},uM:{value:0},sol:{value:new THREE.Vector3(0,1,0)},cs:{value:new THREE.Color()},hor:{value:new THREE.Color()},arr:{value:new THREE.Color()},niebla:{value:new THREE.Vector2(45,185)},ond:{value:[new THREE.Vector4(0,-999),new THREE.Vector4(0,-999)]},
   esp:{value:[[9,2.6,1],[  'esc',2.6,2],[5,5.4,3.4]].map(([k,w,dz])=>new THREE.Vector4(LUG[k][0]+(k===5?-.4:0),LUG[k][1]+dz,w,1.5))}};
 const CIELO='vec3 cieloR(vec3 r){float y=max(r.y,0.);vec3 c=mix(hor,arr,pow(smoothstep(0.,.45,y),.55));return c+cs*pow(max(dot(r,sol),0.),40.)*.8;}\n';
 const BRUMA='vec3 bruma(vec3 c,float a,vec3 w){float d=distance(w,cameraPosition),f=smoothstep(niebla.x,niebla.y,d);vec3 v=normalize(w-cameraPosition);float s=pow(max(dot(v,normalize(vec3('+RUMBO[0]+',.15,'+RUMBO[1]+'))),0.),5.);return mix(c,hor*(vec3(1.)+vec3(.42,.24,.06)*s)*a,f);}\n';
@@ -24,13 +24,17 @@ export function matAgua({hondo=0,mar=false}={}){
   vW=w.xyz;vM=mM*vec4(w.x,w.y-vCre*.6,w.z,1.);gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader:COMUN+CIELO+BRUMA+`uniform sampler2D tA;
   #ifdef MAR
-  uniform sampler2D tM;
+  uniform sampler2D tM;uniform vec4 ond[2];
   #endif
   varying vec3 vN;varying vec4 vM;varying float vCre,vMar;
   vec2 on(vec2 p){return texture2D(tN,p).xy*2.-1.;}
   void main(){vec3 V=cameraPosition-vW;float dist=length(V);V/=dist;
     float playa=smoothstep(32.,36.,vW.z);vec2 q=vW.xz;
     vec2 n=on(q*.085+vec2(uT*.016,-uT*.022))*.55+on(q*.19+vec2(-uT*.03,uT*.021))*.5+on(q*.47+vec2(uT*.045,uT*.05))*.4;
+    float estela=0.;
+    #ifdef MAR
+    for(int i=0;i<2;i++){vec2 d=q-ond[i].xy;float l=length(d)+1e-3,at=dot(d,ond[i].zw);n+=d/l*sin(l*8.-uT*6.)*exp(-l*.85)*smoothstep(.2,.9,l)*1.9;estela+=smoothstep(.55,.0,abs(abs(dot(d,vec2(-ond[i].w,ond[i].z)))-.18+at*.28))*smoothstep(-3.4,-.8,at)*smoothstep(1.2,.2,at)*.6;}
+    #endif
     float fu=mix(.17,.3,playa)*mix(1.,.45,smoothstep(25.,110.,dist));vec3 N=normalize(vN+vec3(n.x,0.,n.y)*fu);
     float hon=HONDO>0.?HONDO:max(AGUA_Y+vCre-texture2D(tA,vec2((vW.x+165.)/330.,(vW.z+150.)/250.)).r,0.);
     float nv=max(dot(N,V),0.),F=.02+.98*pow(1.-nv,5.),camino=hon/max(V.y,.22);
@@ -44,7 +48,7 @@ export function matAgua({hondo=0,mar=false}={}){
     float r1=texture2D(tN,q*.21+vec2(uT*.02,uT*.013)).x,r2=texture2D(tN,q*.53-vec2(uT*.017,uT*.03)).y,ru=r1*.55+r2*.45;
     float banda=smoothstep(.5,1.,sin(hon*7.5-uT*1.25+r1*5.)*.5+.5);
     float es=playa*(smoothstep(.42,.04,hon)*.75+smoothstep(1.3,.2,hon)*banda*.62)+(1.-playa)*smoothstep(.16,.0,hon)*.38;
-    es+=smoothstep(.34,.74,vCre+(ru-.5)*.5)*.9*vMar;
+    es+=estela;es+=smoothstep(.34,.74,vCre+(ru-.5)*.5)*.9*vMar;
     if(HONDO<=0.)for(int i=0;i<3;i++){vec2 d=(q-esp[i].xy)/vec2(esp[i].z,esp[i].w);es+=smoothstep(1.35,.1,length(vec2(max(abs(d.x)-.55,0.)*1.8,d.y)))*1.05;}
     float r3=texture2D(tN,q*1.35+vec2(uT*.03,-uT*.02)).x,enc=clamp((ru*.62+r3*.38-.3)*2.5,0.,1.);es=min(es,1.);float f=smoothstep(1.-es,1.42-es*.75,enc)*smoothstep(0.,.12,es)*.94;
     vec3 H=normalize(V+sol);float br=pow(max(dot(N,H),0.),260.)*3.5+pow(max(dot(N,H),0.),1400.)*14.;
@@ -57,11 +61,11 @@ export function matCaida(ku,kv,borde=false){
   float h(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*97.);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
   void main(){vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;float t=uT*2.6,llano=smoothstep(.55,.92,abs(N.y));
-    float g=n(vec2(u.x*1.1,u.y*.35+t*.3)),x=u.x+(g-.5)*.12;
+    float g=n(vec2(u.x*1.1,u.y*.35+t*.3)),x=u.x+(g-.5)*.03;
     float a=n(vec2(x*2.3,u.y*.4+t*.55)),b=n(vec2(x*9.+7.,u.y*.55+t*.8)),c=n(vec2(x*24.,u.y*.95+t*1.2)),d=n(vec2(x*58.,u.y*2.1+t*1.8));
-    float e=a*.27+b*.28+c*.27+d*.18,bl=smoothstep(.37,.68,e+llano*.05+(g-.5)*.24);
+    float e=a*.27+b*.28+c*.27+d*.18,bl=smoothstep(.27,.7,e+llano*.05+(g-.5)*.24);
     float luz=.42+.75*max(dot(N,normalize(vec3(-.6,.62,.5))),0.);
-    vec3 col=mix(mix(vec3(.075,.17,.17),vec3(.24,.4,.42),e),vec3(.93,.965,.98),bl)*(cs*.62*luz+arr*.34+.1)*(.16+.95*uL);
+    vec3 col=mix(mix(vec3(.075,.17,.17),vec3(.46,.62,.66),e),vec3(.93,.965,.98),bl)*(cs*.62*luz+arr*.34+.1)*(.16+.95*uL);
     col+=cs*pow(max(d*c*1.7,0.),4.)*.35*uL;
     float al=mix(.62,.97,bl);${borde?'float o=(n(vec2(3.,u.y*1.6+t*.8))-.5)*.09;al*=smoothstep(0.,.07,v0.x+o)*smoothstep(1.,.93,v0.x+o)*smoothstep(-.02,.1,v0.y);':''}
     gl_FragColor=vec4(bruma(col,1.,vW),al);}`});}

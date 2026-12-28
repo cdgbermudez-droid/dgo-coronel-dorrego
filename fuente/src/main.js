@@ -17,6 +17,8 @@ function tono(f,dur=.12,tipo="square",vol=.08,cuando=0){if(!sonido)return;try{ac
 const SFX={dado(){for(let i=0;i<9;i++)tono(180+Math.random()*260,.05,"square",.05,i*.09)},salto(n){tono(440+n*40,.09,"triangle",.12);tono(660+n*40,.07,"triangle",.08,.06)},premio(){[523,659,784,1047].forEach((f,i)=>tono(f,.18,"triangle",.14,i*.11))},castigo(){[392,330,262,196].forEach((f,i)=>tono(f,.22,"sawtooth",.05,i*.15))},desafio(){[440,554,440,554].forEach((f,i)=>tono(f,.14,"square",.05,i*.12))},gana(){[523,523,523,659,784,659,784,1047].forEach((f,i)=>tono(f,.2,"triangle",.14,i*.13))},click(){tono(880,.05,"sine",.1)}};
 
 /* ---------- motor 3D ---------- */
+/* tono final de la imagen, como en una película: cinco valores para retocar */
+const AJUSTE={exposicion:1.1,contraste:1.08,saturacion:1.2,calidez:1.5,vineta:.4};
 let ren,scene,cam,comp,bloom,barrido,espejo,contacto,mundo,hud,hcam,dado,anillo,PR=1;
 const vista={yaw:.5,pitch:.1,d:14,t:new THREE.Vector3(-45,3.4,33),ox:0,oy:0}, meta={yaw:.5,pitch:.1,d:14,t:new THREE.Vector3(-45,3.4,33),ox:0,oy:0};
 let modo="portada",tiempo=0,horaMeta=.5,fiesta=false,giroU=0,altU=0,zoomU=1;
@@ -24,7 +26,7 @@ const VL={quebradas:{y:2.6,d:15,yaw:0,p:.2},dunas:{y:3,d:15.5,yaw:-.1,p:.2,dx:-.
 function tam(){const w=innerWidth,h=innerHeight;ren.setPixelRatio(PR);ren.setSize(w,h);comp.setPixelRatio(PR);comp.setSize(w,h);cam.aspect=hcam.aspect=w/h;cam.fov=w<h?56:40;cam.updateProjectionMatrix();hcam.updateProjectionMatrix();}
 function iniciarMotor(){
   ren=new THREE.WebGLRenderer({canvas:$("#lienzo"),antialias:true,alpha:true,powerPreference:"high-performance"});
-  ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.14;ren.autoClear=false;
+  ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=AJUSTE.exposicion;ren.autoClear=false;
   PR=Math.min(devicePixelRatio||1,1.75);
   scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(40,1,.3,420);
   // retratos de las fichas
@@ -33,8 +35,8 @@ function iniciarMotor(){
   COLORES.forEach(c=>FIG.push(foto({color:c})));FIG.dgo=foto({sombrero:1});
   mundo=crearMundo(scene,ren);mundo.cam=cam;
   anillo=new THREE.Mesh(new THREE.RingGeometry(1.35,1.7,48),new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,1.7,.5),transparent:true,opacity:.9,depthWrite:false}));anillo.rotation.x=-Math.PI/2;anillo.visible=false;anillo.renderOrder=3;scene.add(anillo);
-  espejo=crearEspejo(ren,scene,cam,mundo.sinReflejo);comp=new EffectComposer(ren,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4,depthTexture:new THREE.DepthTexture(4,4)}));comp.addPass(new RenderPass(scene,cam));contacto=new Contacto(cam);comp.addPass(contacto);bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.42,.65,.92);comp.addPass(bloom);
-  comp.addPass(new OutputPass());barrido=crearBarrido(cam);const fin=new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:barrido.glsl+'varying vec2 u;uniform sampler2D tDiffuse;void main(){vec3 c=texture2D(tDiffuse,u).rgb;vec2 b=barrido(u);if(dot(b,b)>1e-6){for(int i=1;i<7;i++)c+=texture2D(tDiffuse,u-b*(float(i)/6.)).rgb;c/=7.;}float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.24);c+=mix(vec3(-.012,.0,.028),vec3(.022,.006,-.02),l);vec2 q=u-.5;c*=1.-dot(q,q)*.42;gl_FragColor=vec4(c,1.);}'});Object.assign(fin.material.uniforms,barrido.u);comp.addPass(fin);
+  espejo=crearEspejo(ren,scene,cam,mundo.sinReflejo);comp=new EffectComposer(ren,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4,depthTexture:new THREE.DepthTexture(4,4)}));comp.addPass(new RenderPass(scene,cam));contacto=new Contacto(cam,mundo.sol);comp.addPass(contacto);bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.5,.6,1);comp.addPass(bloom);
+  comp.addPass(new OutputPass());barrido=crearBarrido(cam);const fin=new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:barrido.glsl+'varying vec2 u;uniform sampler2D tDiffuse;uniform float contraste,saturacion,calidez,vineta;void main(){vec3 c=texture2D(tDiffuse,u).rgb;vec2 b=barrido(u);if(dot(b,b)>1e-6){for(int i=1;i<7;i++)c+=texture2D(tDiffuse,u-b*(float(i)/6.)).rgb;c/=7.;}c=mix(vec3(.42),c,contraste);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,saturacion);c+=mix(vec3(-.012,.0,.028),vec3(.022,.006,-.02),l)*calidez;vec2 q=u-.5;c*=1.-dot(q,q)*vineta;gl_FragColor=vec4(c,1.);}'});for(const k in AJUSTE)fin.material.uniforms[k]={value:AJUSTE[k]};Object.assign(fin.material.uniforms,barrido.u);comp.addPass(fin);
   // dado
   hud=new THREE.Scene();hcam=new THREE.PerspectiveCamera(30,1,.1,50);hcam.position.z=12;hud.add(new THREE.HemisphereLight('#fff6e6','#7a5a3a',2));const l=new THREE.DirectionalLight('#ffe0ae',3.4);l.position.set(-3,5,6);hud.add(l);hud.environment=scene.environment;hud.environmentIntensity=.5;
   const PIPS={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]},cara=n=>new THREE.MeshPhysicalMaterial({roughness:.25,clearcoat:.8,map:tex(lienzo(256,256,g=>{g.fillStyle='#fbf1dc';g.fillRect(0,0,256,256);PIPS[n].forEach(k=>{const x=128+((k-1)%3-1)*66,y=128+(((k-1)/3|0)-1)*66,r=n===1?36:25,q=g.createRadialGradient(x,y+r*.35,r*.1,x,y,r);q.addColorStop(0,'#e0432f');q.addColorStop(1,'#7c140c');g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill();});}),false)});
@@ -82,13 +84,13 @@ function cuadro(ms){
 function dibujar(dt){
   cu++;tiempo+=dt;const hm=modo==="lugar"&&VL[lugar]?.hora!=null?VL[lugar].hora:horaMeta;mundo.hora+=(hm-mundo.hora)*(1-Math.exp(-dt*.8));camara(dt);mover(dt);mundo.paso(tiempo,dt,vista.t,fiesta||(modo==="lugar"&&lugar===69));
   for(const a of actores)if((a.g.visible=modo==='mapa'||(a.g.position.x-vista.t.x)**2+(a.g.position.z-vista.t.z)**2<4200)&&(a.g.position.x-vista.t.x)**2+(a.g.position.z-vista.t.z)**2<1600)animarDgo(a.g,tiempo,a.f);
-  moverDado(dt);moverHablador();ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=niv<2||cu%3===0;ren.setClearColor(0,1);espejo.paso(niv);barrido.paso(vista.d,quieto||niv>0?0:1);comp.render(dt);ren.clearDepth();ren.render(hud,hcam);etiqueta();
+  moverDado(dt);moverHablador();ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=niv<2||cu%3===0;ren.setClearColor(0,1);espejo.paso(niv);contacto.pasos(niv>1?0:niv||innerWidth<900?12:24);barrido.paso(vista.d,quieto||niv>0?0:1);comp.render(dt);ren.clearDepth();ren.render(hud,hcam);etiqueta();
 }
 /* ---------- fichas ---------- */
 let jugadores=[],turno=0,fase="orden",tiradasOrden={},pendientesOrden=[],ocupado=false,trenPendiente=false,ranking=[],lugar=0;
 const sitio=j=>{const c=CAS[j.pos],[a,b]=DESPL[j.slot],k=j.pos===0||j.pos===LLEGADA?1.15:1;return new THREE.Vector3(c.x+a*k,c.y,c.z+b*k);};
 function mover(dt){
-  jugadores.forEach((j,i)=>{const s=j.s,G=j.g;animarDgo(G,tiempo,i*2);if(s){s.t+=dt;const k=clamp(s.t/s.d);G.position.lerpVectors(s.a,s.b,k);G.position.y+=Math.sin(k*Math.PI)*s.h;const e=Math.sin(k*Math.PI),q=k<.12||k>.88?.84:1+.14*e;j.g.scale.set(.74/Math.sqrt(q),.74*q,.74/Math.sqrt(q));G.rotation.y=s.r+(s.v?k*12.566:0);if(k>=1){G.scale.setScalar(.74);G.rotation.y=.12;j.s=null;}}
+  jugadores.forEach((j,i)=>{const s=j.s,G=j.g;animarDgo(G,tiempo,i*2,s?Math.sin(clamp(s.t/s.d)*Math.PI):0);if(s){s.t+=dt;const k=clamp(s.t/s.d);G.position.lerpVectors(s.a,s.b,k);G.position.y+=Math.sin(k*Math.PI)*s.h;const e=Math.sin(k*Math.PI),q=k<.12||k>.88?.84:1+.14*e;j.g.scale.set(.74/Math.sqrt(q),.74*q,.74/Math.sqrt(q));G.rotation.y=s.r+(s.v?k*12.566:0);if(k>=1){G.scale.setScalar(.74);G.rotation.y=.12;j.s=null;}}
     else{const act=i===turno&&fase!=="fin";G.position.y=CAS[j.pos].y+(act&&!quieto?Math.abs(Math.sin(tiempo*3.4))*.28:0);}});
   const j=jugadores[turno];anillo.visible=!!j&&modo!=="portada"&&fase!=="fin";if(j){anillo.position.set(j.g.position.x,CAS[j.pos].y+.06,j.g.position.z);anillo.scale.setScalar(.62+Math.sin(tiempo*4)*.06);}
 }
