@@ -35,6 +35,8 @@ export function matAgua({hondo=0,mar=false}={}){
     #ifdef MAR
     for(int i=0;i<2;i++){vec2 d=q-ond[i].xy;float l=length(d)+1e-3,at=dot(d,ond[i].zw);n+=d/l*sin(l*8.-uT*6.)*exp(-l*.85)*smoothstep(.2,.9,l)*1.9;estela+=smoothstep(.55,.0,abs(abs(dot(d,vec2(-ond[i].w,ond[i].z)))-.18+at*.28))*smoothstep(-3.4,-.8,at)*smoothstep(1.2,.2,at)*.6;}
     #endif
+    float cerca=0.;
+    if(HONDO<=0.)for(int i=0;i<3;i++){vec2 d=vec2(max(abs(q.x-esp[i].x)-esp[i].z*.8,0.)*sign(q.x-esp[i].x),q.y-esp[i].y);float l=length(d)+1e-3,k=exp(-l*.42);cerca+=k;n+=d/l*sin(l*6.5-uT*7.5+sin(q.x*2.3+uT)*.9)*k*1.25;}
     float fu=mix(.17,.3,playa)*mix(1.,.45,smoothstep(25.,110.,dist));vec3 N=normalize(vN+vec3(n.x,0.,n.y)*fu);
     float hon=HONDO>0.?HONDO:max(AGUA_Y+vCre-texture2D(tA,vec2((vW.x+165.)/330.,(vW.z+150.)/250.)).r,0.);
     float nv=max(dot(N,V),0.),F=.02+.98*pow(1.-nv,5.),camino=hon/max(V.y,.22);
@@ -50,24 +52,26 @@ export function matAgua({hondo=0,mar=false}={}){
     float es=playa*(smoothstep(.42,.04,hon)*.75+smoothstep(1.3,.2,hon)*banda*.62)+(1.-playa)*smoothstep(.16,.0,hon)*.38;
     es+=estela;es+=smoothstep(.34,.74,vCre+(ru-.5)*.5)*.9*vMar;
     if(HONDO<=0.)for(int i=0;i<3;i++){vec2 d=(q-esp[i].xy)/vec2(esp[i].z,esp[i].w);es+=smoothstep(1.35,.1,length(vec2(max(abs(d.x)-.55,0.)*1.8,d.y)))*1.05;}
-    float r3=texture2D(tN,q*1.35+vec2(uT*.03,-uT*.02)).x,enc=clamp((ru*.62+r3*.38-.3)*2.5,0.,1.);es=min(es,1.);float f=smoothstep(1.-es,1.42-es*.75,enc)*smoothstep(0.,.12,es)*.94;
+    float r3=mix(texture2D(tN,q*1.35+vec2(uT*.03,-uT*.02)).x,texture2D(tN,q*vec2(1.1,.8)-vec2(0.,uT*.75)).x,min(cerca*1.4,1.)),enc=clamp((ru*.62+r3*.38-.3)*2.5,0.,1.);es=min(es,1.);float f=smoothstep(1.-es,1.42-es*.75,enc)*smoothstep(0.,.12,es)*.94;
     vec3 H=normalize(V+sol);float br=pow(max(dot(N,H),0.),260.)*3.5+pow(max(dot(N,H),0.),1400.)*14.;
     float a=1.-(1.-ab)*(1.-F)*(1.-f);vec3 c=(cu*ab*(1.-F)+R*F+cs*br*(.25+uL))*(1.-f)+vec3(.86,.91,.92)*(cs*.62+arr*.35+.08)*(.18+.9*uL)*f;
     gl_FragColor=vec4(bruma(c,a,vW),a);}`.replace('AGUA_Y',AGUA.toFixed(3))});}
 /* agua que cae: hebras blancas sobre una lámina translúcida. ku y kv pasan las coordenadas de la pieza a metros */
 export function matCaida(ku,kv,borde=false){
-  return new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,side:THREE.DoubleSide,vertexShader:'varying vec2 u;varying vec2 v0;varying vec3 vW,vN;void main(){v0=uv;u=uv*vec2('+ku.toFixed(3)+','+kv.toFixed(3)+');vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+  return new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,side:THREE.DoubleSide,vertexShader:'uniform float uT;varying vec2 u;varying vec2 v0;varying vec3 vW,vN;void main(){v0=uv;u=uv*vec2('+ku.toFixed(3)+','+kv.toFixed(3)+');vN=normalize(mat3(modelMatrix)*normal);float em=.05+.045*sin(u.x*4.+uT*3.1)*sin(u.y*2.3+uT*8.)+.03*sin(u.x*9.-uT*4.3+u.y*3.);vec4 w=modelMatrix*vec4(position+normal*em,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
   fragmentShader:COMUN+BRUMA+`varying vec2 u,v0;varying vec3 vN;
   float h(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*97.);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
   void main(){vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;float t=uT*2.6,llano=smoothstep(.55,.92,abs(N.y));
     float g=n(vec2(u.x*1.1,u.y*.35+t*.3)),x=u.x+(g-.5)*.03;
-    float a=n(vec2(x*2.3,u.y*.4+t*.55)),b=n(vec2(x*9.+7.,u.y*.55+t*.8)),c=n(vec2(x*24.,u.y*.95+t*1.2)),d=n(vec2(x*58.,u.y*2.1+t*1.8));
-    float e=a*.27+b*.28+c*.27+d*.18,bl=smoothstep(.27,.7,e+llano*.05+(g-.5)*.24);
+    float a=n(vec2(x*2.3,u.y*.4+t*.55)),b=n(vec2(x*9.+7.,u.y*.8+t*1.35)),c=n(vec2(x*24.,u.y*1.7+t*3.1)),d=n(vec2(x*50.,u.y*3.4+t*6.6));
+    // tandas de agua que se desprenden arriba y caen: son las que hacen ver el movimiento
+    float w1=n(vec2(x*1.9+3.,u.y*.75+t*1.5)),w2=n(vec2(x*5.5,u.y*1.7+t*3.7)),tanda=smoothstep(.5,.78,w1*.6+w2*.4),hueco=smoothstep(.42,.2,w1*.65+w2*.35);
+    float e=a*.27+b*.28+c*.27+d*.18,bl=smoothstep(.27,.7,e+llano*.05+(g-.5)*.24+tanda*.2-hueco*.24);
     float luz=.42+.75*max(dot(N,normalize(vec3(-.6,.62,.5))),0.);
     vec3 col=mix(mix(vec3(.075,.17,.17),vec3(.46,.62,.66),e),vec3(.93,.965,.98),bl)*(cs*.62*luz+arr*.34+.1)*(.16+.95*uL);
     col+=cs*pow(max(d*c*1.7,0.),4.)*.35*uL;
-    float al=mix(.62,.97,bl);${borde?'float o=(n(vec2(3.,u.y*1.6+t*.8))-.5)*.09;al*=smoothstep(0.,.07,v0.x+o)*smoothstep(1.,.93,v0.x+o)*smoothstep(-.02,.1,v0.y);':''}
+    col+=vec3(.16,.18,.19)*tanda*(cs*.6+arr*.3)*(.16+.95*uL);float al=mix(.5,.97,bl);${borde?'float o=(n(vec2(3.,u.y*1.6+t*.8))-.5)*.09;al*=smoothstep(0.,.07,v0.x+o)*smoothstep(1.,.93,v0.x+o)*smoothstep(-.02,.1,v0.y);':''}
     gl_FragColor=vec4(bruma(col,1.,vW),al);}`});}
 /* alturas del terreno, para saber cuán honda es el agua en cada punto */
 export function alturas(p,nx,nz){const d=new Uint16Array(nx*nz);for(let i=0;i<d.length;i++)d[i]=THREE.DataUtils.toHalfFloat(p.getY(i));const t=new THREE.DataTexture(d,nx,nz,THREE.RedFormat,THREE.HalfFloatType);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;U.tA.value=t;

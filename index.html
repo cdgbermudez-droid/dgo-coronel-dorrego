@@ -4676,9 +4676,9 @@ function crearParticulas(esc2) {
   }
   pts(46, { p: bp, v: bv }, "attribute vec3 vel;void main(){float k=fract(uT*(.22+f*.2)+f);vec3 q=position+vel*k*1.5+vec3(sin(uT*2.+f*50.)*.18*k,0.,0.);vec4 m=viewMatrix*vec4(q,1.);a=(1.-k)*smoothstep(0.,.08,k)*(.6+.4*sin(uT*9.+f*60.));gl_Position=projectionMatrix*m;gl_PointSize=uP*(14.+22.*f)/-m.z;}", "gl_FragColor=vec4(vec3(3.2,1.1,.22)*a*smoothstep(.5,.05,r),1.);");
   const o = [], v = [], C2 = [[LUG[9], 2.4, -0.4, 1.1], [LUG.esc, 2.4, -0.3, 2.1], [LUG[5], 4.8, -0.5, 3.2]];
-  for (const [[x, z], w, y, dz] of C2) for (let i = 0; i < 130; i++) {
-    o.push(x + rr(-w, w), y, z + dz + rr(-0.2, 0.4));
-    v.push(rr(-0.6, 0.6), rr(1.2, 2.9), rr(0.2, 1.5));
+  for (const [[x, z], w, y, dz] of C2) for (let i = 0; i < (chico2 ? 170 : 320); i++) {
+    o.push(x + rr(-w, w), y, z + dz + rr(-0.3, 0.5));
+    v.push(rr(-0.9, 0.9), rr(1.2, 3.9), rr(0.2, 2.2));
   }
   pts(o.length / 3, { p: o, v }, "attribute vec3 vel;void main(){float k=fract(uT*.7+f);vec3 q=position+vel*k*1.3-vec3(0.,2.9*k*k,0.);vec4 m=viewMatrix*vec4(q,1.);a=(1.-k)*smoothstep(0.,.1,k)*mix(.6,.25,uN)*smoothstep(60.,35.,-m.z);gl_Position=projectionMatrix*m;gl_PointSize=uP*(26.+50.*k)/-m.z;}", "gl_FragColor=vec4(vec3(.85,.95,1.)*a*smoothstep(.5,.1,r)*.55,1.);");
   u.mallas = esc2.children.slice(-2);
@@ -4759,6 +4759,8 @@ function matAgua({ hondo = 0, mar = false } = {}) {
     #ifdef MAR
     for(int i=0;i<2;i++){vec2 d=q-ond[i].xy;float l=length(d)+1e-3,at=dot(d,ond[i].zw);n+=d/l*sin(l*8.-uT*6.)*exp(-l*.85)*smoothstep(.2,.9,l)*1.9;estela+=smoothstep(.55,.0,abs(abs(dot(d,vec2(-ond[i].w,ond[i].z)))-.18+at*.28))*smoothstep(-3.4,-.8,at)*smoothstep(1.2,.2,at)*.6;}
     #endif
+    float cerca=0.;
+    if(HONDO<=0.)for(int i=0;i<3;i++){vec2 d=vec2(max(abs(q.x-esp[i].x)-esp[i].z*.8,0.)*sign(q.x-esp[i].x),q.y-esp[i].y);float l=length(d)+1e-3,k=exp(-l*.42);cerca+=k;n+=d/l*sin(l*6.5-uT*7.5+sin(q.x*2.3+uT)*.9)*k*1.25;}
     float fu=mix(.17,.3,playa)*mix(1.,.45,smoothstep(25.,110.,dist));vec3 N=normalize(vN+vec3(n.x,0.,n.y)*fu);
     float hon=HONDO>0.?HONDO:max(AGUA_Y+vCre-texture2D(tA,vec2((vW.x+165.)/330.,(vW.z+150.)/250.)).r,0.);
     float nv=max(dot(N,V),0.),F=.02+.98*pow(1.-nv,5.),camino=hon/max(V.y,.22);
@@ -4774,7 +4776,7 @@ function matAgua({ hondo = 0, mar = false } = {}) {
     float es=playa*(smoothstep(.42,.04,hon)*.75+smoothstep(1.3,.2,hon)*banda*.62)+(1.-playa)*smoothstep(.16,.0,hon)*.38;
     es+=estela;es+=smoothstep(.34,.74,vCre+(ru-.5)*.5)*.9*vMar;
     if(HONDO<=0.)for(int i=0;i<3;i++){vec2 d=(q-esp[i].xy)/vec2(esp[i].z,esp[i].w);es+=smoothstep(1.35,.1,length(vec2(max(abs(d.x)-.55,0.)*1.8,d.y)))*1.05;}
-    float r3=texture2D(tN,q*1.35+vec2(uT*.03,-uT*.02)).x,enc=clamp((ru*.62+r3*.38-.3)*2.5,0.,1.);es=min(es,1.);float f=smoothstep(1.-es,1.42-es*.75,enc)*smoothstep(0.,.12,es)*.94;
+    float r3=mix(texture2D(tN,q*1.35+vec2(uT*.03,-uT*.02)).x,texture2D(tN,q*vec2(1.1,.8)-vec2(0.,uT*.75)).x,min(cerca*1.4,1.)),enc=clamp((ru*.62+r3*.38-.3)*2.5,0.,1.);es=min(es,1.);float f=smoothstep(1.-es,1.42-es*.75,enc)*smoothstep(0.,.12,es)*.94;
     vec3 H=normalize(V+sol);float br=pow(max(dot(N,H),0.),260.)*3.5+pow(max(dot(N,H),0.),1400.)*14.;
     float a=1.-(1.-ab)*(1.-F)*(1.-f);vec3 c=(cu*ab*(1.-F)+R*F+cs*br*(.25+uL))*(1.-f)+vec3(.86,.91,.92)*(cs*.62+arr*.35+.08)*(.18+.9*uL)*f;
     gl_FragColor=vec4(bruma(c,a,vW),a);}`.replace("AGUA_Y", AGUA.toFixed(3))
@@ -4786,18 +4788,20 @@ function matCaida(ku, kv, borde = false) {
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
-    vertexShader: "varying vec2 u;varying vec2 v0;varying vec3 vW,vN;void main(){v0=uv;u=uv*vec2(" + ku.toFixed(3) + "," + kv.toFixed(3) + ");vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}",
+    vertexShader: "uniform float uT;varying vec2 u;varying vec2 v0;varying vec3 vW,vN;void main(){v0=uv;u=uv*vec2(" + ku.toFixed(3) + "," + kv.toFixed(3) + ");vN=normalize(mat3(modelMatrix)*normal);float em=.05+.045*sin(u.x*4.+uT*3.1)*sin(u.y*2.3+uT*8.)+.03*sin(u.x*9.-uT*4.3+u.y*3.);vec4 w=modelMatrix*vec4(position+normal*em,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}",
     fragmentShader: COMUN + BRUMA + `varying vec2 u,v0;varying vec3 vN;
   float h(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*97.);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
   void main(){vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;float t=uT*2.6,llano=smoothstep(.55,.92,abs(N.y));
     float g=n(vec2(u.x*1.1,u.y*.35+t*.3)),x=u.x+(g-.5)*.03;
-    float a=n(vec2(x*2.3,u.y*.4+t*.55)),b=n(vec2(x*9.+7.,u.y*.55+t*.8)),c=n(vec2(x*24.,u.y*.95+t*1.2)),d=n(vec2(x*58.,u.y*2.1+t*1.8));
-    float e=a*.27+b*.28+c*.27+d*.18,bl=smoothstep(.27,.7,e+llano*.05+(g-.5)*.24);
+    float a=n(vec2(x*2.3,u.y*.4+t*.55)),b=n(vec2(x*9.+7.,u.y*.8+t*1.35)),c=n(vec2(x*24.,u.y*1.7+t*3.1)),d=n(vec2(x*50.,u.y*3.4+t*6.6));
+    // tandas de agua que se desprenden arriba y caen: son las que hacen ver el movimiento
+    float w1=n(vec2(x*1.9+3.,u.y*.75+t*1.5)),w2=n(vec2(x*5.5,u.y*1.7+t*3.7)),tanda=smoothstep(.5,.78,w1*.6+w2*.4),hueco=smoothstep(.42,.2,w1*.65+w2*.35);
+    float e=a*.27+b*.28+c*.27+d*.18,bl=smoothstep(.27,.7,e+llano*.05+(g-.5)*.24+tanda*.2-hueco*.24);
     float luz=.42+.75*max(dot(N,normalize(vec3(-.6,.62,.5))),0.);
     vec3 col=mix(mix(vec3(.075,.17,.17),vec3(.46,.62,.66),e),vec3(.93,.965,.98),bl)*(cs*.62*luz+arr*.34+.1)*(.16+.95*uL);
     col+=cs*pow(max(d*c*1.7,0.),4.)*.35*uL;
-    float al=mix(.62,.97,bl);${borde ? "float o=(n(vec2(3.,u.y*1.6+t*.8))-.5)*.09;al*=smoothstep(0.,.07,v0.x+o)*smoothstep(1.,.93,v0.x+o)*smoothstep(-.02,.1,v0.y);" : ""}
+    col+=vec3(.16,.18,.19)*tanda*(cs*.6+arr*.3)*(.16+.95*uL);float al=mix(.5,.97,bl);${borde ? "float o=(n(vec2(3.,u.y*1.6+t*.8))-.5)*.09;al*=smoothstep(0.,.07,v0.x+o)*smoothstep(1.,.93,v0.x+o)*smoothstep(-.02,.1,v0.y);" : ""}
     gl_FragColor=vec4(bruma(col,1.,vW),al);}`
   });
 }
@@ -5187,6 +5191,7 @@ function crearDgo(o = {}) {
     else if (s === 1 && pose === "saluda") f = [[0, 0, 0], [0.5, 0.05, 0.05], [0.62, 0.6, 0.1]];
     else if (pose === "jarra") f = [[0, 0, 0], [s * 0.55, -0.18, 0], [s * 0.12, -0.55, 0.22]];
     else if (pose === "manubrio") f = [[0, 0, 0], [s * 0.25, -0.3, 0.5], [-s * 0.35, -0.35, 1.05]];
+    else if (s === 1 && pose === "asta") f = [[0, 0, 0], [0.4, -0.3, 0.34], [0.46, 0.08, 0.62]];
     else if (s === 1 && pose === "mastil") f = [[0, 0, 0], [0.45, -0.1, 0.3], [0.5, 0.15, 0.75]];
     else f = [[0, 0, 0], [s * 0.42, -0.22, 0.08], [s * 0.45, -0.62, 0.18]];
     const br = juntar(["br", pk, pose, s].join(), (a) => {
@@ -5273,6 +5278,28 @@ function letras() {
 var anim = [];
 var actores = [];
 function lugares(esc2, V) {
+  {
+    const nb = lienzo(128, 128, (g) => {
+      for (let i = 0; i < 26; i++) {
+        const a = rr(0, 6.28), d = rr(0, 34), r = rr(14, 30), X = 64 + Math.cos(a) * d, Y2 = 64 + Math.sin(a) * d, q = g.createRadialGradient(X, Y2, 0, X, Y2, r);
+        q.addColorStop(0, "rgba(255,255,255,.2)");
+        q.addColorStop(1, "rgba(255,255,255,0)");
+        g.fillStyle = q;
+        g.fillRect(0, 0, 128, 128);
+      }
+    }), tx = tex(nb, false);
+    for (const [k, w, dz, n] of [[9, 2.5, 1, 15], [5, 5.2, 3.3, 20], ["esc", 2.5, 2, 13]]) for (let i = 0; i < n; i++) {
+      const m = new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, rotation: R() * 6 }), s = new THREE.Sprite(m), a = rr(-w, w), f = R() * 7, v = rr(0.24, 0.42);
+      esc2.add(s);
+      anim.push((t) => {
+        const q = (t * v + f) % 1;
+        s.position.set(LUG[k][0] + a + Math.sin(t * 0.6 + f) * 0.25, -0.5 + q * 2.1, LUG[k][1] + dz + q * 1.5);
+        s.scale.setScalar(0.9 + q * 2.6);
+        m.rotation = f + q * 0.9;
+        m.opacity = 0.34 * Math.sin(q * 3.14) * (1.2 - q) * U.uL.value;
+      });
+    }
+  }
   const pon = (o, x, y, z, ry = 0, s = 1) => {
     o.position.set(x, y, z);
     o.rotation.y = ry;
@@ -5286,6 +5313,26 @@ function lugares(esc2, V) {
     return g;
   };
   const signo = (t, w, h, x, y, z, ry = 0, o) => pon(cartel(t, w, h, o), x, y, z, ry);
+  const flamear = (bg, W2, H2, lean = 0) => {
+    const p = bg.attributes.position, b0 = p.array.slice(), nx = bg.parameters.widthSegments, ny = bg.parameters.heightSegments, d = W2 / nx;
+    anim.push((t) => {
+      const rf = 0.5 + 0.5 * Math.sin(t * 0.83) * Math.sin(t * 0.37 + 1.3), A2 = 0.8 + 0.6 * rf, rumbo = 0.28 * Math.sin(t * 0.9) + 0.14 * Math.sin(t * 2.3 + 0.7);
+      for (let j = 0; j <= ny; j++) {
+        const y0 = b0[j * (nx + 1) * 3 + 1], v = y0 / H2;
+        let X = 0, Z = 0, Y2 = 0;
+        for (let i = 0; i <= nx; i++) {
+          const u = i / nx, k = j * (nx + 1) + i;
+          p.setXYZ(k, -W2 / 2 + X + lean * y0, y0 + Y2, Z);
+          const f = u * 9.5 - t * 7.6 + v * 1.3, a = rumbo * ss(0, 0.35, u) + A2 * ss(0, 0.3, u) * (0.8 * Math.sin(f) + 0.3 * Math.sin(f * 2.1 + v * 2.4 + t)), c = Math.cos(a);
+          X += c * d;
+          Z += Math.sin(a) * d;
+          Y2 += d * (-0.17 * (1 - rf) + 0.42 * Math.sin(u * 6 - t * 6.3 + v) * u);
+        }
+      }
+      p.needsUpdate = true;
+      bg.computeVertexNormals();
+    });
+  };
   const poste = (o, t, x, z, w = 3, h = 0.9, alt = 1.6) => {
     w *= 1.18;
     h *= 1.3;
@@ -5496,22 +5543,6 @@ function lugares(esc2, V) {
     }
     pl.computeVertexNormals();
     const ca = pon(new THREE.Mesh(pl, mA), x, 2, z - 0.1);
-    const nb = lienzo(64, 64, (g) => {
-      const q = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-      q.addColorStop(0, "#ffffffaa");
-      q.addColorStop(1, "#fff0");
-      g.fillStyle = q;
-      g.fillRect(0, 0, 64, 64);
-    }), mn = new THREE.SpriteMaterial({ map: tex(nb, false), transparent: true, opacity: 0.35, depthWrite: false });
-    for (let i = 0; i < 9; i++) {
-      const s = new THREE.Sprite(mn), a = rr(-2.4, 2.4), f = R() * 3;
-      esc2.add(s);
-      anim.push((t) => {
-        const k = (t * 0.35 + f) % 1;
-        s.position.set(x + a, -0.4 + k * 1.8, z + 0.6 + k * 0.7);
-        s.scale.setScalar((0.8 + k * 2) * Math.sin(k * 3.14));
-      });
-    }
     {
       const w = new Obra(x + 1.3, z + 4.3, Math.max(0.3, alto(x + 1.3, z + 4.3)));
       poste(w, ["CASCADA", "CIFUENTES"], 0, 0, 1.9, 0.75, 0.95);
@@ -5667,7 +5698,7 @@ function lugares(esc2, V) {
     o.barra("mad", "#8a5a30", 0.09, [1.3, 0.8, 0.6], [2.1, 8, 0.2]).bola("metal", "#e8c24a", 0.2, 2.12, 8.1, 0.2, 1, 1.5, 1);
     o.faro(-5.6, -1).faro(5.4, -1.4);
     o.fin(esc2);
-    dgo({ pose: "mastil" }, x + 0.35, z + 0.1, 0.1, 1, 1.25);
+    dgo({ pose: "asta" }, x + 0.1, z + 0.1, 0.1, 1, 1.25);
     const cb = lienzo(1e3, 666, (g, W2, H2) => {
       g.fillStyle = "#033180";
       g.fillRect(0, 0, W2 / 3 + 1, H2);
@@ -5697,18 +5728,9 @@ function lugares(esc2, V) {
       e(558, 564, 0);
       e(892, 528, 0);
     });
-    const bg = new THREE.PlaneGeometry(4, 2.6, 24, 8), b0 = bg.attributes.position.array.slice(), bm = pon(new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ map: tex(cb, false), side: THREE.DoubleSide, roughness: 0.85 })), x + 4.05, Y + 6.4, z + 0.25);
+    const bg = new THREE.PlaneGeometry(4, 2.6, 40, 10), bm = pon(new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ map: tex(cb, false), color: "#cfcfcf", envMapIntensity: 0.5, side: THREE.DoubleSide, roughness: 0.85 })), x + 4.05, Y + 6.4, z + 0.25);
     bm.castShadow = true;
-    anim.push((t) => {
-      const p = bg.attributes.position;
-      for (let i = 0; i < p.count; i++) {
-        const X = b0[i * 3] + 2;
-        p.setZ(i, Math.sin(X * 1.8 - t * 4) * 0.13 * X);
-        p.setY(i, b0[i * 3 + 1] + Math.sin(X * 1.2 - t * 3) * 0.05 * X - X * 0.06);
-      }
-      p.needsUpdate = true;
-      bg.computeVertexNormals();
-    });
+    flamear(bg, 4, 2.6, 0.11);
     banderines([x - 7, 4.4, z - 2], [x - 2, 5.4, z - 2.6], 10);
     banderines([x - 2, 5.4, z - 2.6], [x + 7, 4.4, z - 2], 14);
     {
@@ -6293,17 +6315,9 @@ function lugares(esc2, V) {
       g.fillStyle = "#fff";
       g.fillRect(120, 0, 40, H2);
       g.fillRect(0, 120, W2, 40);
-    }), bg = new THREE.PlaneGeometry(2.8, 2.1, 18, 6), b0 = bg.attributes.position.array.slice(), bm = pon(new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ map: tex(cd, false), side: THREE.DoubleSide, roughness: 0.85 })), x + 6.25, Y + 6.2, z + 0.4);
+    }), bg = new THREE.PlaneGeometry(2.8, 2.1, 28, 8), bm = pon(new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ map: tex(cd, false), side: THREE.DoubleSide, roughness: 0.85 })), x + 6.25, Y + 6.2, z + 0.4);
     bm.castShadow = true;
-    anim.push((t) => {
-      const p = bg.attributes.position;
-      for (let i = 0; i < p.count; i++) {
-        const X = b0[i * 3] + 1.4;
-        p.setZ(i, Math.sin(X * 2.2 - t * 4) * 0.12 * X);
-        p.setY(i, b0[i * 3 + 1] - X * 0.06);
-      }
-      p.needsUpdate = true;
-    });
+    flamear(bg, 2.8, 2.1);
     dgo({ vikingo: 1 }, x - 2.4, z + 2.8, 0.25, 0.95);
     const w = new Obra(x + 0.2, z + 5, Y);
     poste(w, "LOS VIKINGOS", 0, 0, 2.5, 0.5, 0.25);
@@ -6982,6 +6996,49 @@ try {
   sonido = localStorage.getItem("dgo-sonido") !== "no";
 } catch (e) {
 }
+var caida = null;
+function sonarCaida() {
+  if (!ac || ac.state !== "running") return;
+  if (!caida) try {
+    const sr = ac.sampleRate, L = sr * 6 | 0, X = sr * 0.5 | 0, b = ac.createBuffer(2, L, sr);
+    for (let c = 0; c < 2; c++) {
+      const d = b.getChannelData(c), q = new Float32Array(L + X);
+      let g = 0, m = 0, a = 0, h = 0, go = 0, f = 0;
+      for (let i = 0; i < L + X; i++) {
+        const w = Math.random() * 2 - 1, t = i / L * 6.2832;
+        g += (w - g) * 0.02;
+        m += (w - m) * 0.12;
+        a += (w - a) * 0.45;
+        h = w - a;
+        if (Math.random() < 16e-4) go = Math.random();
+        go *= 0.9972;
+        f += (go - f) * 0.02;
+        q[i] = g * 2.6 * (1 + 0.22 * Math.sin(t * 2 + c)) + m * 0.85 * (1 + 0.18 * Math.sin(t * 5 + c * 2)) + a * (0.16 + 0.5 * f) + h * 0.05;
+      }
+      for (let i = 0; i < L; i++) d[i] = i < X ? q[i] * Math.sqrt(i / X) + q[L + i] * Math.sqrt(1 - i / X) : q[i];
+    }
+    const o = ac.createBufferSource(), v = ac.createGain(), p = ac.createStereoPanner ? ac.createStereoPanner() : null;
+    o.buffer = b;
+    o.loop = true;
+    v.gain.value = 0;
+    p ? o.connect(v).connect(p).connect(ac.destination) : o.connect(v).connect(ac.destination);
+    o.start();
+    caida = { v, p };
+  } catch (e) {
+    caida = {};
+  }
+  if (!caida.v) return;
+  let n = 0, l = 0;
+  for (const [k, f] of [[9, 1], [5, 1], ["esc", 0.85]]) {
+    const dx = LUG[k][0] - vista.t.x, dz = LUG[k][1] - vista.t.z, g = f * Math.exp(-(dx * dx + dz * dz) / 190);
+    n = Math.max(n, g);
+    l += g * clamp(dx / 14, -1, 1);
+  }
+  const nivel = !sonido || document.hidden ? 0 : modo === "mapa" || modo === "portada" ? 0 : n * (modo === "lugar" ? 0.42 : modo === "intro" ? 0.16 : 0.24);
+  caida.v.gain.setTargetAtTime(nivel, ac.currentTime, nivel ? 0.35 : 0.08);
+  if (caida.p) caida.p.pan.setTargetAtTime(clamp(l, -0.7, 0.7), ac.currentTime, 0.3);
+}
+document.addEventListener("visibilitychange", sonarCaida);
 function tono(f, dur = 0.12, tipo = "square", vol = 0.08, cuando = 0) {
   if (!sonido) return;
   try {
@@ -7315,6 +7372,7 @@ function dibujar(dt) {
   for (const a of actores) if ((a.g.visible = modo === "mapa" || (a.g.position.x - vista.t.x) ** 2 + (a.g.position.z - vista.t.z) ** 2 < 4200) && (a.g.position.x - vista.t.x) ** 2 + (a.g.position.z - vista.t.z) ** 2 < 1600) animarDgo(a.g, tiempo, a.f);
   moverDado(dt);
   moverHablador();
+  if (cu % 8 === 0) sonarCaida();
   ren.shadowMap.autoUpdate = false;
   ren.shadowMap.needsUpdate = niv < 2 || cu % 3 === 0;
   ren.setClearColor(0, 1);
@@ -7418,26 +7476,6 @@ function moverHablador() {
   f.rotation.y = an || bajo ? 0.22 : 0.16;
   animarDgo(f, tiempo);
   f.userData.hablar(intro.nivel(), tiempo);
-}
-function caer() {
-  try {
-    const b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = b.getChannelData(0);
-    let y = 0;
-    for (let i = 0; i < d.length; i++) {
-      y += (Math.random() * 2 - 1 - y) * 0.18;
-      d[i] = y;
-    }
-    const o = ac.createBufferSource(), g = ac.createGain();
-    o.buffer = b;
-    o.loop = true;
-    g.gain.setValueAtTime(0, ac.currentTime);
-    g.gain.linearRampToValueAtTime(0.16, ac.currentTime + 0.6);
-    o.connect(g).connect(volumen);
-    o.start();
-    return o;
-  } catch (e) {
-    return null;
-  }
 }
 async function presentar() {
   let salteado = false, cortar = () => {
@@ -7543,12 +7581,7 @@ async function presentar() {
       }
     } catch (e) {
     }
-    const agua = n === 9 && an ? caer() : null;
-    await Promise.race([espera((hablo ? dur : Math.max(dur, texto.length * 0.05)) * 1e3 + 320 + (agua ? 900 : 0)), saltar2]);
-    if (agua) try {
-      agua.stop();
-    } catch (e) {
-    }
+    await Promise.race([espera((hablo ? dur : Math.max(dur, texto.length * 0.05)) * 1e3 + 320 + (n === 9 ? 900 : 0)), saltar2]);
     if (fuente) try {
       fuente.stop();
     } catch (e) {
@@ -7975,7 +8008,9 @@ function botones() {
     $("#portada").classList.remove("oculto");
   });
   else $("#portada").classList.remove("oculto");
-  window.DGO = { get ocupado() {
+  window.DGO = { get caida() {
+    return caida && caida.v ? { n: caida.v.gain.value, ac } : null;
+  }, get ocupado() {
     return ocupado;
   }, get fase() {
     return fase;
