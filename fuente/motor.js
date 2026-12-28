@@ -6,3 +6,4 @@ export {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass
 export {ShaderPass} from 'three/examples/jsm/postprocessing/ShaderPass.js';
 export {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
 export {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+export {Pass,FullScreenQuad} from 'three/examples/jsm/postprocessing/Pass.js';

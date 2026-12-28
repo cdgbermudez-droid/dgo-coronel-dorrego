@@ -1,4 +1,5 @@
 import {THREE,mergeGeometries} from './tres.js';
+import {FOTOS} from './fotos.js';
 export { THREE, mergeGeometries };
 /* azar con semilla: el mundo es siempre el mismo */
 let sem = 7; export const R = () => { sem = (sem*16807)%2147483647; return sem/2147483647; };
@@ -36,19 +37,17 @@ export function alto(x,z,dc=dCam(x,z)){
 /* ---------- texturas pintadas por código ---------- */
 export function lienzo(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');f(g,w,h);return c;}
 export function tex(c,rep=true,srgb=true){const t=new THREE.CanvasTexture(c);if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
+/* texturas fotográficas: se decodifican antes de armar el mundo */
+export const cargas=[];
+export function foto(k,i,srgb=false){const t=new THREE.Texture(),im=new Image();t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;im.src='data:image/webp;base64,'+FOTOS[k][i];cargas.push(im.decode().then(()=>{t.image=im;t.needsUpdate=true;}).catch(()=>{}));return t;}
 function grano(g,w,h,a,esc=1){const d=g.getImageData(0,0,w,h),p=d.data;for(let i=0;i<p.length;i+=4){const x=(i/4)%w,y=(i/4/w)|0,k=1+(R()-.5)*a+(fbm(x/w*8*esc,y/h*8*esc)-.5)*a*1.6;p[i]*=k;p[i+1]*=k;p[i+2]*=k;}g.putImageData(d,0,0);}
 const T=512;
-const cRev=lienzo(T,T,(g,w,h)=>{g.fillStyle='#e9e2d4';g.fillRect(0,0,w,h);for(let i=0;i<60;i++){const x=R()*w,y=R()*h,r=20+R()*70,q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,R()>.6?'#b3a48c26':'#fff6');q.addColorStop(1,'#0000');g.fillStyle=q;g.fillRect(0,0,w,h);}
-  g.strokeStyle='#6f624f38';for(let i=0;i<9;i++){g.beginPath();let x=R()*w,y=R()*h;g.moveTo(x,y);for(let k=0;k<7;k++)g.lineTo(x+=rr(-22,22),y+=rr(4,26));g.stroke();}grano(g,w,h,.16);});
-const cLad=lienzo(T,T,(g,w,h)=>{g.fillStyle='#cfc3b2';g.fillRect(0,0,w,h);for(let y=0;y<16;y++)for(let x=-1;x<8;x++){const v=rr(.72,1.12);g.fillStyle=`rgb(${205*v|0},${190*v|0},${180*v|0})`;g.fillRect(x*64+(y%2)*32+2,y*32+2,60,28);}grano(g,w,h,.3);});
 const cTej=lienzo(T,T,(g,w,h)=>{g.fillStyle='#6b5a50';g.fillRect(0,0,w,h);for(let y=0;y<8;y++)for(let x=0;x<8;x++){const v=rr(.75,1.15),X=x*64,Y=y*64,q=g.createLinearGradient(X,0,X+64,0);q.addColorStop(0,`rgb(${90*v|0},${80*v|0},${74*v|0})`);q.addColorStop(.5,`rgb(${245*v|0},${232*v|0},${224*v|0})`);q.addColorStop(1,`rgb(${90*v|0},${80*v|0},${74*v|0})`);g.fillStyle=q;g.beginPath();g.moveTo(X+2,Y);g.lineTo(X+62,Y);g.lineTo(X+62,Y+48);g.quadraticCurveTo(X+32,Y+70,X+2,Y+48);g.fill();}grano(g,w,h,.3);});
-const cMad=lienzo(T,T,(g,w,h)=>{for(let x=0;x<8;x++){const v=rr(.75,1.08);g.fillStyle=`rgb(${225*v|0},${208*v|0},${190*v|0})`;g.fillRect(x*64,0,64,h);g.strokeStyle='#4b382844';for(let k=0;k<11;k++){const X=x*64+R()*64;g.lineWidth=R()*2;g.beginPath();g.moveTo(X,0);g.bezierCurveTo(X+6,h*.3,X-6,h*.6,X,h);g.stroke();}g.fillStyle='#2b1d14';g.fillRect(x*64,0,3,h);}grano(g,w,h,.2);});
 const cPie=lienzo(T,T,(g,w,h)=>{g.fillStyle='#6d665d';g.fillRect(0,0,w,h);for(let y=0;y<8;y++)for(let x=0;x<8;x++){const v=rr(.7,1.15);for(const[ox,oy]of[[0,0],[w,0]]){g.fillStyle=`rgb(${212*v|0},${205*v|0},${194*v|0})`;g.beginPath();g.roundRect(x*64+(y%2)*32+3-ox,y*64+3-oy,57+rr(-5,2),57+rr(-5,2),16);g.fill();}}grano(g,w,h,.45,2);});
-const cRoc=lienzo(T,T,(g,w,h)=>{const d=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=(X,Y)=>fbm(X/w*7,Y/h*16),a=x/w,b=y/h,v=lerp(lerp(p(x,y),p(x-w,y),a),lerp(p(x,y-h),p(x-w,y-h),a),b),k=.55+v*.75-(Math.abs(v-.5)<.012?.22:0)+(R()-.5)*.08,i=(y*w+x)*4;d.data[i]=228*k;d.data[i+1]=218*k;d.data[i+2]=204*k;d.data[i+3]=255;}g.putImageData(d,0,0);});
-const cPas=lienzo(T,T,(g,w,h)=>{g.fillStyle='#c9c9b4';g.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const x=R()*w,y=R()*h,v=rr(.55,1.25);g.strokeStyle=`rgba(${190*v|0},${196*v|0},${160*v|0},.6)`;g.beginPath();g.moveTo(x,y);g.lineTo(x+rr(-3,3),y-rr(3,10));g.stroke();}grano(g,w,h,.35);});
 const mat=(c,o={})=>{const t=tex(c),b=tex(c,true,false);return new THREE.MeshStandardMaterial({map:t,bumpMap:b,bumpScale:o.b??2,roughnessMap:b,roughness:(o.r??.9)*1.12,vertexColors:true,envMapIntensity:.6});};
+const matF=(k,n=1,r=.9)=>new THREE.MeshStandardMaterial({map:foto(k,0,true),normalMap:foto(k,1),normalScale:new THREE.Vector2(n,n),roughness:r,vertexColors:true,envMapIntensity:.8});
 export const M={
-  rev:mat(cRev,{b:1.2}),lad:mat(cLad,{b:3}),teja:mat(cTej,{b:5,r:.8}),mad:mat(cMad,{b:3,r:.75}),pie:mat(cPie,{b:5}),roca:mat(cRoc,{b:7}),
+  rev:matF('rev',1.6,.92),lad:matF('lad',1.5,.9),teja:mat(cTej,{b:5,r:.8}),mad:matF('mad',1.2,.8),pie:mat(cPie,{b:6}),roca:matF('roca',1.8,.93),cort:matF('cort',1.6,.95),
   liso:new THREE.MeshStandardMaterial({vertexColors:true,roughness:.62}),
   esmalte:new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.3,clearcoat:.8,clearcoatRoughness:.2}),
   metal:new THREE.MeshStandardMaterial({vertexColors:true,roughness:.38,metalness:.75}),
@@ -56,10 +55,11 @@ export const M={
   luz:new THREE.MeshStandardMaterial({color:'#fff2d0',emissive:'#ffbe62',emissiveIntensity:1.2}),
   tela:new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,side:THREE.DoubleSide}),
 };
-export const matSuelo=new THREE.MeshStandardMaterial({map:tex(cPas),bumpMap:tex(cPas,true,false),bumpScale:3,vertexColors:true,roughness:1,envMapIntensity:.35});
+export const matSuelo=new THREE.MeshStandardMaterial({map:foto('pasto',0,true),normalMap:foto('pasto',1),normalScale:new THREE.Vector2(1.3,1.3),vertexColors:true,roughness:.97,envMapIntensity:.6});
+export const TIERRA=[foto('tierra',0,true),foto('tierra',1),foto('ondas',1)];
 /* ---------- constructor de piezas: junta todo por material ---------- */
 const _c=new THREE.Color(), _m=new THREE.Matrix4(), _q=new THREE.Quaternion(), _e=new THREE.Euler();
-const ESC={rev:.12,lad:.4,teja:.35,mad:.3,pie:.28,roca:.2};
+const ESC={rev:.22,lad:.42,teja:.35,mad:.34,pie:.28,roca:.24,cort:.55};
 export class Obra{
   constructor(x=0,z=0,y=0,ry=0,s=1){this.p={};this.x=x;this.z=z;this.y=y;this.base=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,0)),new THREE.Vector3(s,s,s));this.pila=[];}
   en(x,y,z,ry=0,s=1,f){this.pila.push(this.base.clone());this.base.multiply(_m.compose(new THREE.Vector3(x,y,z),_q.setFromEuler(_e.set(0,ry,0)),new THREE.Vector3(s,s,s)));f();this.base=this.pila.pop();return this;}

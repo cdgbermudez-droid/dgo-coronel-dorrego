@@ -1,5 +1,5 @@
-import {THREE,R,rr,ss,costa,AGUA,LUG} from './base.js';
-import {viento} from './follaje.js';
+import {THREE,R,rr,ss,costa,AGUA,LUG,TIERRA} from './base.js';
+import {viento,luzH} from './follaje.js';
 /* rumbo del sol en el cielo: es fijo, solo cambia su altura */
 export const RUMBO=[-.7,-.62];
 /* dispersión en el aire: la bruma lejana se aclara y entibia mirando hacia el sol */
@@ -17,19 +17,18 @@ gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*(vec3(1.)+vec3(.42,.24,.06)*fs),f
 #endif`;}
 /* cáusticas: red de luz que se mueve en el fondo del agua */
 const CAU='float cau(vec2 p,float t){float v=0.;for(int i=0;i<3;i++){p+=vec2(sin(p.y*1.6+t),cos(p.x*1.8-t*1.13))*.5;v+=pow(1.-abs(sin(p.x*1.25+p.y*.8+float(i)*2.1)),7.);p=p*1.3+1.7;}return min(v*.55,1.4);}\n';
-export const luzAgua={value:1};
-export function causticasEnFondo(m){m.onBeforeCompile=s=>{s.uniforms.uT=viento;s.uniforms.uL=luzAgua;s.vertexShader='varying vec3 vW;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
-  s.fragmentShader='varying vec3 vW;uniform float uT,uL;\n'+CAU+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\nif(vW.y<${AGUA})totalEmissiveRadiance+=vec3(.75,.95,.8)*diffuseColor.rgb*cau(vW.xz*1.1,uT*.9)*uL*1.6*smoothstep(0.,.3,${AGUA}-vW.y);`);};}
-/* agua: olas de Gerstner mar adentro, calma en ríos y orilla */
+export {luzH as luzAgua};const luzAgua=luzH;
+/* suelo: donde el color es verde va la foto de pasto, donde es terroso la de tierra; bajo el agua, cáusticas */
+export function prepararSuelo(m){m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uT:viento,uL:luzAgua,tT:{value:TIERRA[0]},tTn:{value:TIERRA[1]},tO:{value:TIERRA[2]}});s.vertexShader='varying vec3 vW;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
+  s.fragmentShader='varying vec3 vW;uniform float uT,uL;uniform sampler2D tT,tTn,tO;\n'+CAU+s.fragmentShader
+   .replace('#include <map_fragment>','vec2 q2=mat2(.8,-.6,.6,.8)*vMapUv*.43;float ve=smoothstep(.74,1.12,vColor.g/max(vColor.r,.001));vec3 cP=texture2D(map,vMapUv).rgb*texture2D(map,q2).rgb*1.75,cT=texture2D(tT,vMapUv*1.3).rgb*texture2D(tT,q2).rgb*1.7;diffuseColor.rgb*=mix(cT,cP,ve)*mix(1.12,1.2,ve);float are=smoothstep(.43,.55,dot(vColor.rgb,vec3(.21,.72,.07)))*(1.-ve);{vec2 g=vW.xz;float gr=fract(sin(dot(floor(g*46.),vec2(12.9898,78.233)))*43758.5453),me=texture2D(tT,vMapUv*.31).g,fi=smoothstep(26.,6.,distance(vW,cameraPosition));diffuseColor.rgb=mix(diffuseColor.rgb,vColor.rgb*(.93+(gr-.5)*.2*fi+(me-.6)*.32),are);}')
+   .replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0','mix(texture2D(tTn,vNormalMapUv*1.3).xyz,texture2D(normalMap,vNormalMapUv).xyz,ve)*2.-1.;mapN=mix(mapN,normalize(mix(vec3(0.,0.,1.),texture2D(tO,vW.xz*vec2(.13,.36)).xyz*2.-1.,.5)),are)'))
+   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\nif(vW.y<${AGUA}){diffuseColor.rgb*=.74;totalEmissiveRadiance+=vec3(.75,.95,.8)*diffuseColor.rgb*cau(vW.xz*1.5,uT*.9)*uL*.7*smoothstep(0.,.3,${AGUA}-vW.y);}`);};}
+/* malla del agua: más fina donde rompen las olas */
 export function geometriaAgua(){
   const g=new THREE.PlaneGeometry(1,1,190,130),p=g.attributes.position,u=g.attributes.uv,mar=new Float32Array(p.count);g.rotateX(-Math.PI/2);
   for(let i=0;i<p.count;i++){const x=p.getX(i)*520,f=p.getZ(i)+.5,z=f<.1?-170+f*2080:f<.8?38+(f-.1)*103:110+(f-.8)*700;p.setXYZ(i,x,0,z);u.setXY(i,x/8.5,-z/8.9);mar[i]=ss(1.5,13,z-costa(x));}
   g.setAttribute('mar',new THREE.BufferAttribute(mar,1));g.computeBoundingSphere();return g;}
-export function olas(m){m.onBeforeCompile=s=>{s.uniforms.uT=viento;s.uniforms.uL=luzAgua;
-  s.vertexShader='uniform float uT;attribute float mar;varying vec3 vW;varying float vCre,vMar;\nvoid ola(vec2 d,float L,float A,float Q,inout vec3 p,inout vec3 n){d=normalize(d);float k=6.2832/L,a=A*mar,f=k*dot(d,position.xz)-sqrt(9.8*k)*uT*.62,c=cos(f),s=sin(f);p+=vec3(d.x*Q*a*c,a*s,d.y*Q*a*c);n-=vec3(d.x*k*a*c,Q*k*a*s,d.y*k*a*c);}\n'
-   +s.vertexShader.replace('#include <beginnormal_vertex>','vec3 gP=position,gN=vec3(0.,1.,0.);ola(vec2(.18,-1.),17.,.34,1.1,gP,gN);ola(vec2(-.35,-1.),10.,.2,1.,gP,gN);ola(vec2(.6,-1.),6.3,.1,.9,gP,gN);ola(vec2(-.1,-1.),4.1,.05,.8,gP,gN);vec3 objectNormal=normalize(gN);').replace('#include <begin_vertex>','vec3 transformed=gP;vCre=gP.y;vMar=mar;').replace('#include <project_vertex>','#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
-  s.fragmentShader='uniform float uT,uL;varying vec3 vW;varying float vCre,vMar;\n'+CAU+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat re=cau(vW.xz*.8,uT*.8),es=smoothstep(.22,.58,vCre)*smoothstep(.15,.75,cau(vW.xz*vec2(.5,1.1),uT*.35));diffuseColor.rgb=mix(diffuseColor.rgb+vec3(.02,.09,.09)*max(vCre,0.)*2.,vec3(.92,.97,.97),es*.85);diffuseColor.a=mix(mix(.74,.93,vMar),1.,es);')
-   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(.55,.85,.8)*re*re*uL*.16*(1.-vMar);');};}
 /* nubes volumétricas: se recorre el volumen por franjas, una por cuadro, y se guarda el resultado en una textura del cielo */
 export function crearNubes(ren){
   const W=1024,H=320,N=32,rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,depthBuffer:false,wrapS:THREE.RepeatWrapping}),u={uT:{value:0},sol:{value:new THREE.Vector3(0,1,0)}};
@@ -50,7 +49,7 @@ export function crearParticulas(esc){
   pts(n,{p},'void main(){vec3 b=vec3(44.,9.,44.),q=position+vec3(uT*.5+sin(uT*.7+f*40.)*.7,sin(uT*.5+f*20.)*.5,uT*.22+cos(uT*.6+f*30.)*.7);q=mod(q-uC,b)-b*.5+uC;q.y=mod(position.y+sin(uT*.5+f*20.)*.5,9.)+.7;vec4 m=viewMatrix*vec4(q,1.);float bl=mix(.55,step(.72,f)*pow(max(sin(uT*1.4+f*90.),0.),3.)*2.4,uN);a=bl*smoothstep(3.,9.,-m.z)*smoothstep(40.,22.,-m.z);gl_Position=projectionMatrix*m;gl_PointSize=uP*mix(34.,75.,uN)*(.5+f)/-m.z;}','gl_FragColor=vec4(mix(vec3(1.,.82,.45),vec3(.75,1.,.3),uN)*a*smoothstep(.5,.0,r)*.7,1.);');
   const o=[],v=[],C=[[LUG[9],2.4,-.4,1.1],[LUG.esc,2.4,-.3,2.1],[LUG[5],4.8,-.5,3.2]];for(const[[x,z],w,y,dz]of C)for(let i=0;i<130;i++){o.push(x+rr(-w,w),y,z+dz+rr(-.2,.4));v.push(rr(-.6,.6),rr(1.2,2.9),rr(.2,1.5));}
   pts(o.length/3,{p:o,v},'attribute vec3 vel;void main(){float k=fract(uT*.7+f);vec3 q=position+vel*k*1.3-vec3(0.,2.9*k*k,0.);vec4 m=viewMatrix*vec4(q,1.);a=(1.-k)*smoothstep(0.,.1,k)*mix(.6,.25,uN)*smoothstep(60.,35.,-m.z);gl_Position=projectionMatrix*m;gl_PointSize=uP*(26.+50.*k)/-m.z;}','gl_FragColor=vec4(vec3(.85,.95,1.)*a*smoothstep(.5,.1,r)*.55,1.);');
-  return u;}
+  u.mallas=esc.children.slice(-2);return u;}
 /* desenfoque de movimiento: compara la cámara con el cuadro anterior y estira la imagen en esa dirección */
 export function crearBarrido(cam){
   const u={iV:{value:new THREE.Matrix4()},pV:{value:new THREE.Matrix4()},ojo:{value:new THREE.Vector3()},dis:{value:20},fz:{value:1}},vp=new THREE.Matrix4(),q0=new THREE.Quaternion(),p0=new THREE.Vector3();let listo=false;
