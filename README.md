@@ -2,7 +2,7 @@
 
 Juego 3D de recorrido por el distrito de Coronel Dorrego, para 2 a 4 jugadores.
 
-- Idea y Diseño Web: Gabriel Bermúdez
+- Idea y Diseño Web: Gabriel Bermudez
 - Diseño Gráfico: Federico Boggón
 - Voz de Dgo: modelo Piper "daniela" (es-AR), a partir de grabaciones de hablantes argentinos de [OpenSLR 61](https://www.openslr.org/61/), licencia CC BY-SA 4.0
 

@@ -2,6 +2,7 @@ import {THREE,CAS,LLEGADA,LUG,clamp,lerp,lienzo,tex,dCam} from './base.js';
 import {crearMundo,actores} from './mundo.js';
 import {crearDgo,animarDgo,crearHablador} from './dgo.js';
 import {VOZ} from './voz.js';
+import {crearBarrido} from './efectos.js';
 import {PREMIOS,PASEOS,REFS} from './datos.js';
 import {EffectComposer,RenderPass,UnrealBloomPass,ShaderPass,OutputPass,RoundedBoxGeometry} from './tres.js';
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])), espera=ms=>new Promise(r=>setTimeout(r,ms));
@@ -14,7 +15,7 @@ function tono(f,dur=.12,tipo="square",vol=.08,cuando=0){if(!sonido)return;try{ac
 const SFX={dado(){for(let i=0;i<9;i++)tono(180+Math.random()*260,.05,"square",.05,i*.09)},salto(n){tono(440+n*40,.09,"triangle",.12);tono(660+n*40,.07,"triangle",.08,.06)},premio(){[523,659,784,1047].forEach((f,i)=>tono(f,.18,"triangle",.14,i*.11))},castigo(){[392,330,262,196].forEach((f,i)=>tono(f,.22,"sawtooth",.05,i*.15))},desafio(){[440,554,440,554].forEach((f,i)=>tono(f,.14,"square",.05,i*.12))},gana(){[523,523,523,659,784,659,784,1047].forEach((f,i)=>tono(f,.2,"triangle",.14,i*.13))},click(){tono(880,.05,"sine",.1)}};
 
 /* ---------- motor 3D ---------- */
-let ren,scene,cam,comp,bloom,mundo,hud,hcam,dado,anillo,PR=1;
+let ren,scene,cam,comp,bloom,barrido,mundo,hud,hcam,dado,anillo,PR=1;
 const vista={yaw:.5,pitch:.1,d:14,t:new THREE.Vector3(-45,3.4,33),ox:0,oy:0}, meta={yaw:.5,pitch:.1,d:14,t:new THREE.Vector3(-45,3.4,33),ox:0,oy:0};
 let modo="portada",tiempo=0,horaMeta=.5,fiesta=false,giroU=0,altU=0,zoomU=1;
 const VL={quebradas:{y:2.6,d:15,yaw:0,p:.2},dunas:{y:3,d:15.5,yaw:-.1,p:.2,dx:-.6},francisca:{y:2.3,d:14.5,yaw:.22,p:.16},oliva:{y:2.2,d:15,yaw:-.2,p:.17},despacho:{y:2.7,d:15,yaw:.2,p:.13},vikingos:{y:3.1,d:16,yaw:.18,p:.13,dx:.4},horno:{y:2.4,d:15.5,yaw:.25,p:.17},alborada:{y:2.7,d:16.5,yaw:-.15,p:.13,hora:1},esc:{y:1.7,d:12.5,yaw:-.12,p:.24},0:{y:4,d:26},3:{y:1.7,d:14,yaw:.35,p:.24},5:{y:2.3,dx:.1,d:15,yaw:.08,p:.18},7:{y:2.6,dx:-1.6,d:16,p:.12,dz:-3},9:{y:2.2,dx:-.5,d:13,yaw:.12,p:.18},12:{y:1.6,d:13,yaw:-.3,p:.22},16:{y:5.4,d:20,yaw:-.35,p:.08},18:{y:2.6,d:14,p:.14},21:{y:3.6,dx:1.6,d:14,yaw:.2,p:.08},22:{y:2.4,d:14,yaw:.3,p:.16},34:{y:2.8,d:15,yaw:.35,p:.14},40:{y:2.8,d:14,yaw:.25,p:.12},51:{y:2.4,dx:.6,d:17,yaw:.3,p:.14},58:{y:3,d:16,yaw:-.2,p:.12},62:{y:2.1,d:13.5,yaw:.25,p:.14},66:{y:1.1,d:9.6,yaw:-.1,p:.5,dx:.4},69:{y:3.4,d:16,yaw:-.45,p:.16}};
@@ -31,7 +32,7 @@ function iniciarMotor(){
   mundo=crearMundo(scene,ren);mundo.cam=cam;
   anillo=new THREE.Mesh(new THREE.RingGeometry(1.35,1.7,48),new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,1.7,.5),transparent:true,opacity:.9,depthWrite:false}));anillo.rotation.x=-Math.PI/2;anillo.visible=false;anillo.renderOrder=3;scene.add(anillo);
   comp=new EffectComposer(ren,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4}));comp.addPass(new RenderPass(scene,cam));bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.42,.65,.92);comp.addPass(bloom);
-  comp.addPass(new OutputPass());comp.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D tDiffuse;void main(){vec3 c=texture2D(tDiffuse,u).rgb;float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.24);c+=mix(vec3(-.012,.0,.028),vec3(.022,.006,-.02),l);vec2 q=u-.5;c*=1.-dot(q,q)*.42;gl_FragColor=vec4(c,1.);}'}));
+  comp.addPass(new OutputPass());barrido=crearBarrido(cam);const fin=new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:barrido.glsl+'varying vec2 u;uniform sampler2D tDiffuse;void main(){vec3 c=texture2D(tDiffuse,u).rgb;vec2 b=barrido(u);if(dot(b,b)>1e-6){for(int i=1;i<7;i++)c+=texture2D(tDiffuse,u-b*(float(i)/6.)).rgb;c/=7.;}float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.24);c+=mix(vec3(-.012,.0,.028),vec3(.022,.006,-.02),l);vec2 q=u-.5;c*=1.-dot(q,q)*.42;gl_FragColor=vec4(c,1.);}'});Object.assign(fin.material.uniforms,barrido.u);comp.addPass(fin);
   // dado
   hud=new THREE.Scene();hcam=new THREE.PerspectiveCamera(30,1,.1,50);hcam.position.z=12;hud.add(new THREE.HemisphereLight('#fff6e6','#7a5a3a',2));const l=new THREE.DirectionalLight('#ffe0ae',3.4);l.position.set(-3,5,6);hud.add(l);hud.environment=scene.environment;hud.environmentIntensity=.5;
   const PIPS={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]},cara=n=>new THREE.MeshPhysicalMaterial({roughness:.25,clearcoat:.8,map:tex(lienzo(256,256,g=>{g.fillStyle='#fbf1dc';g.fillRect(0,0,256,256);PIPS[n].forEach(k=>{const x=128+((k-1)%3-1)*66,y=128+(((k-1)/3|0)-1)*66,r=n===1?36:25,q=g.createRadialGradient(x,y+r*.35,r*.1,x,y,r);q.addColorStop(0,'#e0432f');q.addColorStop(1,'#7c140c');g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill();});}),false)});
@@ -73,13 +74,13 @@ function camara(dt){
 let ult=0,cu=0,lenta=0,niv=0;
 function cuadro(ms){
   requestAnimationFrame(cuadro);if(document.hidden)return;const dt=Math.min(.05,(ms-ult)/1000||.016),real=(ms-ult)/1000;ult=ms;
-  if(ms>5000){lenta=lenta*.96+real*.04;if(cu%60===0&&cu>120&&lenta>.036&&niv<4){niv++;lenta=.02;if(niv===1)PR=Math.min(PR,1.15);if(niv===2)bloom.enabled=false;if(niv===3)PR=Math.min(PR,1);if(niv===4&&innerWidth>900)PR=.75;tam();}}
+  if(ms>5000){lenta=lenta*.96+real*.04;if(cu%60===0&&cu>120&&lenta>.036&&niv<4){niv++;lenta=.02;if(niv===1)PR=Math.min(PR,1.15);if(niv===2){bloom.enabled=false;mundo.sobrio=true;}if(niv===3)PR=Math.min(PR,1);if(niv===4&&innerWidth>900)PR=.75;tam();}}
   dibujar(dt);
 }
 function dibujar(dt){
   cu++;tiempo+=dt;const hm=modo==="lugar"&&VL[lugar]?.hora!=null?VL[lugar].hora:horaMeta;mundo.hora+=(hm-mundo.hora)*(1-Math.exp(-dt*.8));camara(dt);mover(dt);mundo.paso(tiempo,dt,vista.t,fiesta||(modo==="lugar"&&lugar===69));
   for(const a of actores)if((a.g.visible=modo==='mapa'||(a.g.position.x-vista.t.x)**2+(a.g.position.z-vista.t.z)**2<4200)&&(a.g.position.x-vista.t.x)**2+(a.g.position.z-vista.t.z)**2<1600)animarDgo(a.g,tiempo,a.f);
-  moverDado(dt);moverHablador();ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=niv<2||cu%3===0;ren.setClearColor(0,1);comp.render(dt);ren.clearDepth();ren.render(hud,hcam);etiqueta();
+  moverDado(dt);moverHablador();ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=niv<2||cu%3===0;ren.setClearColor(0,1);barrido.paso(vista.d,quieto||niv>0?0:1);comp.render(dt);ren.clearDepth();ren.render(hud,hcam);etiqueta();
 }
 /* ---------- fichas ---------- */
 let jugadores=[],turno=0,fase="orden",tiradasOrden={},pendientesOrden=[],ocupado=false,trenPendiente=false,ranking=[],lugar=0;

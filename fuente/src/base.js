@@ -3,7 +3,7 @@ export { THREE, mergeGeometries };
 /* azar con semilla: el mundo es siempre el mismo */
 let sem = 7; export const R = () => { sem = (sem*16807)%2147483647; return sem/2147483647; };
 /* corre algo con su propio azar, sin alterar el resto del mundo */
-export const aparte = f => { const s=sem; sem=4321; f(); sem=s; };
+export const aparte = f => { const s=sem; sem=4321; const r=f(); sem=s; return r; };
 export const rr = (a,b)=>a+(b-a)*R();
 export const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 export const ss=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t);};
@@ -46,7 +46,7 @@ const cMad=lienzo(T,T,(g,w,h)=>{for(let x=0;x<8;x++){const v=rr(.75,1.08);g.fill
 const cPie=lienzo(T,T,(g,w,h)=>{g.fillStyle='#6d665d';g.fillRect(0,0,w,h);for(let y=0;y<8;y++)for(let x=0;x<8;x++){const v=rr(.7,1.15);for(const[ox,oy]of[[0,0],[w,0]]){g.fillStyle=`rgb(${212*v|0},${205*v|0},${194*v|0})`;g.beginPath();g.roundRect(x*64+(y%2)*32+3-ox,y*64+3-oy,57+rr(-5,2),57+rr(-5,2),16);g.fill();}}grano(g,w,h,.45,2);});
 const cRoc=lienzo(T,T,(g,w,h)=>{const d=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=(X,Y)=>fbm(X/w*7,Y/h*16),a=x/w,b=y/h,v=lerp(lerp(p(x,y),p(x-w,y),a),lerp(p(x,y-h),p(x-w,y-h),a),b),k=.55+v*.75-(Math.abs(v-.5)<.012?.22:0)+(R()-.5)*.08,i=(y*w+x)*4;d.data[i]=228*k;d.data[i+1]=218*k;d.data[i+2]=204*k;d.data[i+3]=255;}g.putImageData(d,0,0);});
 const cPas=lienzo(T,T,(g,w,h)=>{g.fillStyle='#c9c9b4';g.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const x=R()*w,y=R()*h,v=rr(.55,1.25);g.strokeStyle=`rgba(${190*v|0},${196*v|0},${160*v|0},.6)`;g.beginPath();g.moveTo(x,y);g.lineTo(x+rr(-3,3),y-rr(3,10));g.stroke();}grano(g,w,h,.35);});
-const mat=(c,o={})=>{const t=tex(c),b=tex(c,true,false);return new THREE.MeshStandardMaterial({map:t,bumpMap:b,bumpScale:o.b??2,roughness:o.r??.9,vertexColors:true,envMapIntensity:.6});};
+const mat=(c,o={})=>{const t=tex(c),b=tex(c,true,false);return new THREE.MeshStandardMaterial({map:t,bumpMap:b,bumpScale:o.b??2,roughnessMap:b,roughness:(o.r??.9)*1.12,vertexColors:true,envMapIntensity:.6});};
 export const M={
   rev:mat(cRev,{b:1.2}),lad:mat(cLad,{b:3}),teja:mat(cTej,{b:5,r:.8}),mad:mat(cMad,{b:3,r:.75}),pie:mat(cPie,{b:5}),roca:mat(cRoc,{b:7}),
   liso:new THREE.MeshStandardMaterial({vertexColors:true,roughness:.62}),
